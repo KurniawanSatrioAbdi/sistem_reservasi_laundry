@@ -1,0 +1,131 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Reservasi extends Model
+{
+    use HasFactory;
+
+    protected $table = 'reservasis';
+
+    protected $fillable = [
+        'kode_reservasi',
+        'nama_pelanggan',
+        'no_wa',
+        'alamat',
+        'layanan_id',
+        'jenis_pengantaran',
+        'tanggal_jemput',
+        'jam_jemput',
+        'berat_aktual',
+        'total_biaya',
+        'status_pembayaran',
+        'metode_pembayaran',
+        'status_cucian',
+        'catatan',
+    ];
+
+    protected $casts = [
+        'tanggal_jemput' => 'date',
+        'berat_aktual' => 'decimal:2',
+        'total_biaya' => 'integer',
+    ];
+
+    /**
+     * Generate kode reservasi unik dengan format RSV-YYYYMMDD-NNN.
+     */
+    public static function generateKodeReservasi(): string
+    {
+        $prefix = 'RSV-' . now()->format('Ymd') . '-';
+        $last = static::where('kode_reservasi', 'like', $prefix . '%')
+            ->orderByDesc('kode_reservasi')
+            ->first();
+
+        $nextNumber = 1;
+        if ($last) {
+            $lastSequence = (int) substr($last->kode_reservasi, strlen($prefix));
+            $nextNumber = $lastSequence + 1;
+        }
+
+        return $prefix . str_pad((string) $nextNumber, 3, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Relasi ke paket layanan laundry.
+     */
+    public function layanan(): BelongsTo
+    {
+        return $this->belongsTo(Layanan::class, 'layanan_id');
+    }
+
+    /**
+     * Label status cucian yang mudah dibaca di tampilan.
+     */
+    public function getLabelStatusCucianAttribute(): string
+    {
+        return match ($this->status_cucian) {
+            'menunggu_konfirmasi' => 'Menunggu Konfirmasi',
+            'dijemput' => 'Dijemput Kurir',
+            'dicuci' => 'Sedang Dicuci',
+            'selesai' => 'Selesai (Siap Antar/Ambil)',
+            'diantar_diambil' => 'Sudah Diantar/Diambil',
+            default => ucfirst(str_replace('_', ' ', (string) $this->status_cucian)),
+        };
+    }
+
+    /**
+     * Class badge Bootstrap 4 bawaan Xeloro untuk status cucian.
+     */
+    public function getBadgeStatusCucianAttribute(): string
+    {
+        return match ($this->status_cucian) {
+            'menunggu_konfirmasi' => 'badge-soft-warning',
+            'dijemput' => 'badge-soft-info',
+            'dicuci' => 'badge-soft-primary',
+            'selesai' => 'badge-soft-success',
+            'diantar_diambil' => 'badge-soft-secondary',
+            default => 'badge-soft-dark',
+        };
+    }
+
+    /**
+     * Nomor WhatsApp dalam format internasional (62...) untuk tautan wa.me.
+     */
+    public function getWhatsappNumberAttribute(): string
+    {
+        $digits = preg_replace('/\D+/', '', (string) $this->no_wa);
+        if (str_starts_with($digits, '0')) {
+            return '62' . substr($digits, 1);
+        }
+
+        return $digits;
+    }
+
+    /**
+     * URL WhatsApp berisi rincian tagihan & status cucian pelanggan.
+     */
+    public function getWhatsappUrlAttribute(): string
+    {
+        $layananNama = $this->layanan?->nama_layanan ?? '-';
+        $satuan = $this->layanan?->satuan ?? 'Kg';
+        $berat = $this->berat_aktual !== null ? number_format((float) $this->berat_aktual, 2, ',', '.') . ' ' . $satuan : 'Belum ditimbang';
+        $total = 'Rp ' . number_format((int) $this->total_biaya, 0, ',', '.');
+        $pembayaran = $this->status_pembayaran === 'lunas' ? 'Lunas' : 'Belum Bayar';
+
+        $pesan = "Halo *{$this->nama_pelanggan}*,\n"
+            . "Berikut update reservasi laundry Anda di *Kurnia Laundry*:\n\n"
+            . "• Kode: *{$this->kode_reservasi}*\n"
+            . "• Layanan: {$layananNama}\n"
+            . "• Berat/Jumlah: {$berat}\n"
+            . "• Total Tagihan: *{$total}*\n"
+            . "• Status Cucian: *{$this->label_status_cucian}*\n"
+            . "• Status Pembayaran: *{$pembayaran}*\n\n"
+            . "Terima kasih telah mempercayakan cucian Anda kepada kami.";
+
+        return 'https://wa.me/' . $this->whatsapp_number . '?text=' . urlencode($pesan);
+    }
+}

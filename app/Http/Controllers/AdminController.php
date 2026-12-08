@@ -1,0 +1,274 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Layanan;
+use App\Models\Reservasi;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class AdminController extends Controller
+{
+    public function login(): View
+    {
+        return view('login');
+    }
+
+    public function register(): View
+    {
+        return view('register');
+    }
+
+    /**
+     * Halaman utama Dashboard Admin.
+     */
+    public function dashboard(): View
+    {
+        $reservasiHariIni = Reservasi::whereDate('created_at', today())->count();
+        $cucianDiproses = Reservasi::whereIn('status_cucian', ['dijemput', 'dicuci'])->count();
+        $siapDiantarDiambil = Reservasi::where('status_cucian', 'selesai')->count();
+        $pendapatanBulanIni = Reservasi::where('status_pembayaran', 'lunas')
+            ->whereMonth('created_at', now()->month)
+            ->whereYear('created_at', now()->year)
+            ->sum('total_biaya');
+
+        $reservasiTerbaru = Reservasi::with('layanan')
+            ->latest()
+            ->take(5)
+            ->get();
+
+        return view('admin.dashboard', compact(
+            'reservasiHariIni',
+            'cucianDiproses',
+            'siapDiantarDiambil',
+            'pendapatanBulanIni',
+            'reservasiTerbaru'
+        ));
+    }
+
+    /**
+     * Halaman daftar & manajemen reservasi laundry.
+     */
+    public function reservasiIndex(Request $request): View
+    {
+        $statusFilter = $request->query('status');
+        $allowedStatuses = [
+            'menunggu_konfirmasi',
+            'dijemput',
+            'dicuci',
+            'selesai',
+            'diantar_diambil',
+        ];
+
+        $query = Reservasi::with('layanan')->latest();
+
+        if ($statusFilter && in_array($statusFilter, $allowedStatuses, true)) {
+            $query->where('status_cucian', $statusFilter);
+        } else {
+            $statusFilter = null;
+        }
+
+        $reservasis = $query->get();
+        $layanans = Layanan::where('status', 'aktif')
+            ->orderBy('nama_layanan')
+            ->get();
+
+        return view('admin.reservasi', compact('reservasis', 'layanans', 'statusFilter'));
+    }
+
+    /**
+     * Simpan reservasi baru (walk-in / input manual admin).
+     */
+    public function reservasiStore(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'nama_pelanggan' => ['required', 'string', 'max:255'],
+            'no_wa' => ['required', 'string', 'max:25'],
+            'alamat' => ['required', 'string'],
+            'layanan_id' => ['required', 'exists:layanans,id'],
+            'jenis_pengantaran' => ['required', 'in:pickup_delivery,drop_off'],
+            'tanggal_jemput' => ['required', 'date'],
+            'jam_jemput' => ['required', 'string', 'max:50'],
+            'berat_aktual' => ['nullable', 'numeric', 'min:0'],
+            'status_pembayaran' => ['required', 'in:belum_bayar,lunas'],
+            'metode_pembayaran' => ['nullable', 'required_if:status_pembayaran,lunas', 'in:tunai,qris,transfer'],
+            'status_cucian' => ['required', 'in:menunggu_konfirmasi,dijemput,dicuci,selesai,diantar_diambil'],
+            'catatan' => ['nullable', 'string'],
+        ], [
+            'metode_pembayaran.required_if' => 'Metode pembayaran wajib dipilih jika status pembayaran Lunas.',
+        ]);
+
+        $layanan = Layanan::findOrFail($validated['layanan_id']);
+        $berat = isset($validated['berat_aktual']) && $validated['berat_aktual'] !== ''
+            ? (float) $validated['berat_aktual']
+            : null;
+        $totalBiaya = $berat !== null ? (int) round($berat * $layanan->harga) : 0;
+
+        $validated['kode_reservasi'] = Reservasi::generateKodeReservasi();
+        $validated['berat_aktual'] = $berat;
+        $validated['total_biaya'] = $totalBiaya;
+
+        if ($validated['status_pembayaran'] === 'belum_bayar') {
+            $validated['metode_pembayaran'] = null;
+        }
+
+        Reservasi::create($validated);
+
+        return redirect()
+            ->route('admin.reservasi.index')
+            ->with('success', 'Reservasi baru (' . $validated['kode_reservasi'] . ') berhasil ditambahkan.');
+    }
+
+    /**
+     * Update timbangan aktual, total biaya otomatis, status cucian, dan pembayaran.
+     */
+    public function reservasiUpdate(Request $request, Reservasi $reservasi): RedirectResponse
+    {
+        $validated = $request->validate([
+            'berat_aktual' => ['nullable', 'numeric', 'min:0'],
+            'status_cucian' => ['required', 'in:menunggu_konfirmasi,dijemput,dicuci,selesai,diantar_diambil'],
+            'status_pembayaran' => ['required', 'in:belum_bayar,lunas'],
+            'metode_pembayaran' => ['nullable', 'required_if:status_pembayaran,lunas', 'in:tunai,qris,transfer'],
+            'catatan' => ['nullable', 'string'],
+        ], [
+            'metode_pembayaran.required_if' => 'Metode pembayaran wajib dipilih jika status pembayaran Lunas.',
+        ]);
+
+        $reservasi->load('layanan');
+        $berat = isset($validated['berat_aktual']) && $validated['berat_aktual'] !== ''
+            ? (float) $validated['berat_aktual']
+            : null;
+        $hargaSatuan = $reservasi->layanan ? $reservasi->layanan->harga : 0;
+        $totalBiaya = $berat !== null ? (int) round($berat * $hargaSatuan) : 0;
+
+        $reservasi->update([
+            'berat_aktual' => $berat,
+            'total_biaya' => $totalBiaya,
+            'status_cucian' => $validated['status_cucian'],
+            'status_pembayaran' => $validated['status_pembayaran'],
+            'metode_pembayaran' => $validated['status_pembayaran'] === 'lunas' ? $validated['metode_pembayaran'] : null,
+            'catatan' => $validated['catatan'] ?? null,
+        ]);
+
+        return redirect()
+            ->route('admin.reservasi.index')
+            ->with('success', 'Data reservasi ' . $reservasi->kode_reservasi . ' berhasil diperbarui.');
+    }
+
+    /**
+     * Hapus data reservasi.
+     */
+    public function reservasiDestroy(Reservasi $reservasi): RedirectResponse
+    {
+        $kode = $reservasi->kode_reservasi;
+        $reservasi->delete();
+
+        return redirect()
+            ->route('admin.reservasi.index')
+            ->with('success', 'Reservasi ' . $kode . ' berhasil dihapus.');
+    }
+
+    /**
+     * Halaman manajemen layanan & paket laundry.
+     */
+    public function layananIndex(): View
+    {
+        $layanans = Layanan::latest()->get();
+
+        return view('admin.layanan', compact('layanans'));
+    }
+
+    /**
+     * Tambah paket layanan baru.
+     */
+    public function layananStore(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'nama_layanan' => ['required', 'string', 'max:255'],
+            'satuan' => ['required', 'in:Kg,Pcs'],
+            'harga' => ['required', 'integer', 'min:0'],
+            'estimasi_hari' => ['required', 'integer', 'min:1'],
+            'status' => ['required', 'in:aktif,nonaktif'],
+        ]);
+
+        Layanan::create($validated);
+
+        return redirect()
+            ->route('admin.layanan.index')
+            ->with('success', 'Layanan "' . $validated['nama_layanan'] . '" berhasil ditambahkan.');
+    }
+
+    /**
+     * Perbarui data paket layanan.
+     */
+    public function layananUpdate(Request $request, Layanan $layanan): RedirectResponse
+    {
+        $validated = $request->validate([
+            'nama_layanan' => ['required', 'string', 'max:255'],
+            'satuan' => ['required', 'in:Kg,Pcs'],
+            'harga' => ['required', 'integer', 'min:0'],
+            'estimasi_hari' => ['required', 'integer', 'min:1'],
+            'status' => ['required', 'in:aktif,nonaktif'],
+        ]);
+
+        $layanan->update($validated);
+
+        return redirect()
+            ->route('admin.layanan.index')
+            ->with('success', 'Layanan "' . $layanan->nama_layanan . '" berhasil diperbarui.');
+    }
+
+    /**
+     * Hapus paket layanan jika belum digunakan di reservasi.
+     */
+    public function layananDestroy(Layanan $layanan): RedirectResponse
+    {
+        if ($layanan->reservasis()->exists()) {
+            return redirect()
+                ->route('admin.layanan.index')
+                ->with('error', 'Layanan "' . $layanan->nama_layanan . '" tidak dapat dihapus karena masih digunakan pada data reservasi. Ubah status menjadi Nonaktif jika tidak ingin ditawarkan lagi.');
+        }
+
+        $nama = $layanan->nama_layanan;
+        $layanan->delete();
+
+        return redirect()
+            ->route('admin.layanan.index')
+            ->with('success', 'Layanan "' . $nama . '" berhasil dihapus.');
+    }
+
+    /**
+     * Halaman laporan transaksi lunas berdasarkan rentang tanggal.
+     */
+    public function laporanIndex(Request $request): View
+    {
+        $tanggalAwal = $request->query('tanggal_awal', now()->startOfMonth()->format('Y-m-d'));
+        $tanggalAkhir = $request->query('tanggal_akhir', now()->format('Y-m-d'));
+
+        if ($tanggalAwal > $tanggalAkhir) {
+            [$tanggalAwal, $tanggalAkhir] = [$tanggalAkhir, $tanggalAwal];
+        }
+
+        $transaksis = Reservasi::with('layanan')
+            ->where('status_pembayaran', 'lunas')
+            ->whereDate('tanggal_jemput', '>=', $tanggalAwal)
+            ->whereDate('tanggal_jemput', '<=', $tanggalAkhir)
+            ->orderBy('tanggal_jemput', 'desc')
+            ->latest()
+            ->get();
+
+        $totalTransaksi = $transaksis->count();
+        $totalBerat = $transaksis->sum('berat_aktual');
+        $totalPendapatan = $transaksis->sum('total_biaya');
+
+        return view('admin.laporan', compact(
+            'transaksis',
+            'tanggalAwal',
+            'tanggalAkhir',
+            'totalTransaksi',
+            'totalBerat',
+            'totalPendapatan'
+        ));
+    }
+}

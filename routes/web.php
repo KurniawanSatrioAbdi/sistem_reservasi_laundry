@@ -1,0 +1,72 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\AboutController;
+use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\ServiceDetailsController;
+use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\ProjectDetailsController;
+use App\Http\Controllers\TeamController;
+use App\Http\Controllers\TeamDetailsController;
+use App\Http\Controllers\PricingController;
+use App\Http\Controllers\FaqsController;
+use App\Http\Controllers\BlogController;
+use App\Http\Controllers\BlogStandardController;
+use App\Http\Controllers\BlogDetailsController;
+use App\Http\Controllers\ContactController;
+use App\Http\Controllers\NotFoundController;
+use App\Http\Controllers\AdminController;
+
+// ==========================================
+// HALAMAN PUBLIK (FRONTEND)
+// ==========================================
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::post('/reservasi', [HomeController::class, 'storeReservasi'])->name('reservasi.store');
+Route::get('/cek-status', [HomeController::class, 'cekStatus'])->name('cek.status');
+Route::get('/about', [AboutController::class, 'index'])->name('about');
+Route::get('/service', [ServiceController::class, 'index'])->name('service');
+Route::get('/service-details', [ServiceDetailsController::class, 'index'])->name('service.details');
+Route::get('/project', [ProjectController::class, 'index'])->name('project');
+Route::get('/project-details', [ProjectDetailsController::class, 'index'])->name('project.details');
+Route::get('/team', [TeamController::class, 'index'])->name('team');
+Route::get('/team-details', [TeamDetailsController::class, 'index'])->name('team.details');
+Route::get('/pricing', [PricingController::class, 'index'])->name('pricing');
+Route::get('/faqs', [FaqsController::class, 'index'])->name('faqs');
+Route::get('/news', [BlogController::class, 'blog'])->name('blog');
+Route::get('/news-standard', [BlogStandardController::class, 'index'])->name('blog.standard');
+Route::get('/news-details', [BlogDetailsController::class, 'index'])->name('blog.details');
+Route::get('/contact', [ContactController::class, 'index'])->name('contact');
+
+// ==========================================
+// HALAMAN AUTH & ADMIN (XELORO)
+// ==========================================
+Route::get('/login', [AdminController::class, 'login'])->name('login');
+Route::get('/register', [AdminController::class, 'register'])->name('register');
+
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', function () {
+        return redirect()->route('admin.dashboard');
+    })->name('index');
+    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
+
+    // Data Reservasi
+    Route::get('/reservasi', [AdminController::class, 'reservasiIndex'])->name('reservasi.index');
+    Route::post('/reservasi', [AdminController::class, 'reservasiStore'])->name('reservasi.store');
+    Route::put('/reservasi/{reservasi}', [AdminController::class, 'reservasiUpdate'])->name('reservasi.update');
+    Route::delete('/reservasi/{reservasi}', [AdminController::class, 'reservasiDestroy'])->name('reservasi.destroy');
+
+    // Layanan & Paket
+    Route::get('/layanan', [AdminController::class, 'layananIndex'])->name('layanan.index');
+    Route::post('/layanan', [AdminController::class, 'layananStore'])->name('layanan.store');
+    Route::put('/layanan/{layanan}', [AdminController::class, 'layananUpdate'])->name('layanan.update');
+    Route::delete('/layanan/{layanan}', [AdminController::class, 'layananDestroy'])->name('layanan.destroy');
+
+    // Laporan Transaksi
+    Route::get('/laporan', [AdminController::class, 'laporanIndex'])->name('laporan.index');
+});
+
+// ==========================================
+// FALLBACK 404 (WAJIB DI PALING BAWAH)
+// ==========================================
+Route::fallback([NotFoundController::class, 'index']);
