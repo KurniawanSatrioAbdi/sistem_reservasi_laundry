@@ -1,159 +1,91 @@
 @extends('landing.layouts.app')
+
 @section('content')
-                    <!--======  Start Page Hero Section  ======-->
-                    <section class="page-hero bg_cover p-r z-1" style="background-image: url(/landing/images/innerpage/bg/page-bg.jpg);">
-                        <div class="container">
-                            <div class="row justify-content-center">
-                                <div class="col-lg-10">
-                                    <div class="page-content text-center">
-                                        <h1>Our Professionals Expert Team</h1>
-                                        <ul>
-                                            <li><a href="{{ url('/') }}">Home</a></li>
-                                            <li>Team</li>
-                                        </ul>
+    <!--======  Start Page Hero Section  ======-->
+    <section class="page-hero bg_cover p-r z-1" style="background-image: url('{{ asset('landing/images/innerpage/bg/page-bg.jpg') }}');">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="page-content text-center">
+                        <h1>Tim Profesional Kurnia Laundry</h1>
+                        <ul>
+                            <li><a href="{{ url('/') }}">Beranda</a></li>
+                            <li>Tim Kami</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section><!--======  End Page Hero Section  ======-->
+
+    <!--======  Start Team Section  ======-->
+    <section class="bizzen-team pt-115 pb-80">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-xl-4 col-md-6 col-sm-12">
+                    <!--=== Bizzen Team Item ===-->
+                    <div class="bizzen-team-item style-one mb-30" data-aos="fade-up" data-aos-duration="1000">
+                        <div class="member-image">
+                            <img src="{{ asset('landing/images/innerpage/team/team-img5.jpg') }}" alt="Kurniawan">
+                            <div class="hover-content">
+                                <div class="content-wrap">
+                                    <div class="social-box">
+                                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                                        <a href="#"><i class="fab fa-instagram"></i></a>
+                                        <a href="#"><i class="fab fa-whatsapp"></i></a>
+                                    </div>
+                                    <div class="member-info text-center">
+                                        <h4 class="title"><a href="{{ route('team.details') }}">Kurniawan</a></h4>
+                                        <span class="position">Founder &amp; Owner</span>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    </section><!--======  End Page Hero Section  ======-->
-                    <!--======  Start Team Section  ======-->
-                    <section class="bizzen-team pt-115 pb-80">
-                        <div class="container">
-                            <div class="row">
-                                <div class="col-xl-4 col-md-6 col-sm-12">
-                                    <!--=== Bizzen Team Item ===-->
-                                    <div class="bizzen-team-item style-one mb-30" data-aos="fade-up" data-aos-duration="1000">
-                                        <div class="member-image">
-                                            <img src="{{ asset('landing/images/innerpage/team/team-img5.jpg') }}" alt="team image">
-                                            <div class="hover-content">
-                                                <div class="content-wrap">
-                                                    <div class="social-box">
-                                                        <a href="#"><i class="fab fa-facebook-f"></i></a>
-                                                        <a href="#"><i class="fab fa-twitter"></i></a>
-                                                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
-                                                        <a href="#"><i class="fab fa-pinterest-p"></i></a>
-                                                    </div>
-                                                    <div class="member-info text-center">
-                                                        <h4 class="title"><a href="{{ url('/team-details') }}">Esther Howard</a></h4>
-                                                        <span class="position">Marketing Coordinator</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-sm-12">
+                    <!--=== Bizzen Team Item ===-->
+                    <div class="bizzen-team-item style-one mb-30" data-aos="fade-up" data-aos-duration="1200">
+                        <div class="member-image">
+                            <img src="{{ asset('landing/images/innerpage/team/team-img6.jpg') }}" alt="Satria">
+                            <div class="hover-content">
+                                <div class="content-wrap">
+                                    <div class="social-box">
+                                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                                        <a href="#"><i class="fab fa-instagram"></i></a>
+                                        <a href="#"><i class="fab fa-whatsapp"></i></a>
                                     </div>
-                                </div>
-                                <div class="col-xl-4 col-md-6 col-sm-12">
-                                    <!--=== Bizzen Team Item ===-->
-                                    <div class="bizzen-team-item style-one mb-30" data-aos="fade-up" data-aos-duration="1200">
-                                        <div class="member-image">
-                                            <img src="{{ asset('landing/images/innerpage/team/team-img6.jpg') }}" alt="team image">
-                                            <div class="hover-content">
-                                                <div class="content-wrap">
-                                                    <div class="social-box">
-                                                        <a href="#"><i class="fab fa-facebook-f"></i></a>
-                                                        <a href="#"><i class="fab fa-twitter"></i></a>
-                                                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
-                                                        <a href="#"><i class="fab fa-pinterest-p"></i></a>
-                                                    </div>
-                                                    <div class="member-info text-center">
-                                                        <h4 class="title"><a href="{{ url('/team-details') }}">Jenny Wilson</a></h4>
-                                                        <span class="position">Marketing Coordinator</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-xl-4 col-md-6 col-sm-12">
-                                    <!--=== Bizzen Team Item ===-->
-                                    <div class="bizzen-team-item style-one mb-30" data-aos="fade-up" data-aos-duration="1400">
-                                        <div class="member-image">
-                                            <img src="{{ asset('landing/images/innerpage/team/team-img7.jpg') }}" alt="team image">
-                                            <div class="hover-content">
-                                                <div class="content-wrap">
-                                                    <div class="social-box">
-                                                        <a href="#"><i class="fab fa-facebook-f"></i></a>
-                                                        <a href="#"><i class="fab fa-twitter"></i></a>
-                                                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
-                                                        <a href="#"><i class="fab fa-pinterest-p"></i></a>
-                                                    </div>
-                                                    <div class="member-info text-center">
-                                                        <h4 class="title"><a href="{{ url('/team-details') }}">Wade Warren</a></h4>
-                                                        <span class="position">Marketing Coordinator</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-xl-4 col-md-6 col-sm-12">
-                                    <!--=== Bizzen Team Item ===-->
-                                    <div class="bizzen-team-item style-one mb-30" data-aos="fade-up" data-aos-duration="1600">
-                                        <div class="member-image">
-                                            <img src="{{ asset('landing/images/innerpage/team/team-img8.jpg') }}" alt="team image">
-                                            <div class="hover-content">
-                                                <div class="content-wrap">
-                                                    <div class="social-box">
-                                                        <a href="#"><i class="fab fa-facebook-f"></i></a>
-                                                        <a href="#"><i class="fab fa-twitter"></i></a>
-                                                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
-                                                        <a href="#"><i class="fab fa-pinterest-p"></i></a>
-                                                    </div>
-                                                    <div class="member-info text-center">
-                                                        <h4 class="title"><a href="{{ url('/team-details') }}">Luis Carren</a></h4>
-                                                        <span class="position">Marketing Coordinator</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-xl-4 col-md-6 col-sm-12">
-                                    <!--=== Bizzen Team Item ===-->
-                                    <div class="bizzen-team-item style-one mb-30" data-aos="fade-up" data-aos-duration="1800">
-                                        <div class="member-image">
-                                            <img src="{{ asset('landing/images/innerpage/team/team-img9.jpg') }}" alt="team image">
-                                            <div class="hover-content">
-                                                <div class="content-wrap">
-                                                    <div class="social-box">
-                                                        <a href="#"><i class="fab fa-facebook-f"></i></a>
-                                                        <a href="#"><i class="fab fa-twitter"></i></a>
-                                                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
-                                                        <a href="#"><i class="fab fa-pinterest-p"></i></a>
-                                                    </div>
-                                                    <div class="member-info text-center">
-                                                        <h4 class="title"><a href="{{ url('/team-details') }}">David Christ</a></h4>
-                                                        <span class="position">Marketing Coordinator</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-xl-4 col-md-6 col-sm-12">
-                                    <!--=== Bizzen Team Item ===-->
-                                    <div class="bizzen-team-item style-one mb-30" data-aos="fade-up" data-aos-duration="2000">
-                                        <div class="member-image">
-                                            <img src="{{ asset('landing/images/innerpage/team/team-img10.jpg') }}" alt="team image">
-                                            <div class="hover-content">
-                                                <div class="content-wrap">
-                                                    <div class="social-box">
-                                                        <a href="#"><i class="fab fa-facebook-f"></i></a>
-                                                        <a href="#"><i class="fab fa-twitter"></i></a>
-                                                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
-                                                        <a href="#"><i class="fab fa-pinterest-p"></i></a>
-                                                    </div>
-                                                    <div class="member-info text-center">
-                                                        <h4 class="title"><a href="{{ url('/team-details') }}">Hankins Lane</a></h4>
-                                                        <span class="position">Marketing Coordinator</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
+                                    <div class="member-info text-center">
+                                        <h4 class="title"><a href="{{ route('team.details') }}">Satria</a></h4>
+                                        <span class="position">Manajer Operasional</span>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    </section><!--======  End Team Section  ======-->
-                
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-sm-12">
+                    <!--=== Bizzen Team Item ===-->
+                    <div class="bizzen-team-item style-one mb-30" data-aos="fade-up" data-aos-duration="1400">
+                        <div class="member-image">
+                            <img src="{{ asset('landing/images/innerpage/team/team-img7.jpg') }}" alt="Maurix">
+                            <div class="hover-content">
+                                <div class="content-wrap">
+                                    <div class="social-box">
+                                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                                        <a href="#"><i class="fab fa-instagram"></i></a>
+                                        <a href="#"><i class="fab fa-whatsapp"></i></a>
+                                    </div>
+                                    <div class="member-info text-center">
+                                        <h4 class="title"><a href="{{ route('team.details') }}">Maurix</a></h4>
+                                        <span class="position">Quality Control</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section><!--======  End Team Section  ======-->
 @endsection

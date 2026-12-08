@@ -23,9 +23,9 @@
                             <li class="menu-item has-children"><a href="{{ route('home') }}">Home</a>
                             </li>
                             <li class="menu-item"><a href="{{ url('/about') }}">About</a></li>
-                            <li class="menu-item has-children"><a href="#">Services</a>
+                            <li class="menu-item has-children"><a href="#">Service</a>
                                 <ul class="sub-menu">
-                                    <li><a href="{{ url('/services') }}">Our Services</a></li>
+                                    <li><a href="{{ url('/service') }}">Our Service</a></li>
                                     <li><a href="{{ url('/service-details') }}">Service Details</a></li>
                                 </ul>
                             </li>
@@ -37,9 +37,9 @@
                             </li>
                             <li class="menu-item has-children"><a href="#">Blog</a>
                                 <ul class="sub-menu">
-                                    <li><a href="{{ url('/blog-grid') }}">Blog Grid</a></li>
-                                    <li><a href="{{ url('/blog') }}">Blog Standard</a></li>
-                                    <li><a href="{{ url('/blog-details') }}">Blog Details</a></li>
+                                    <li><a href="{{ route('blog') }}">Blog Grid</a></li>
+                                    <li><a href="{{ route('blog.standard') }}">Blog Standard</a></li>
+                                    <li><a href="{{ route('blog.details') }}">Blog Details</a></li>
                                 </ul>
                             </li>
                             <li class="menu-item has-children"><a href="#">Pages</a>
