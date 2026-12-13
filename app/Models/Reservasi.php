@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 
 class Reservasi extends Model
 {
@@ -14,6 +15,7 @@ class Reservasi extends Model
 
     protected $fillable = [
         'kode_reservasi',
+        'kode_pengambilan',
         'nama_pelanggan',
         'no_wa',
         'alamat',
@@ -25,7 +27,9 @@ class Reservasi extends Model
         'total_biaya',
         'status_pembayaran',
         'metode_pembayaran',
+        'snap_token',
         'status_cucian',
+        'waktu_diambil',
         'catatan',
     ];
 
@@ -33,7 +37,24 @@ class Reservasi extends Model
         'tanggal_jemput' => 'date',
         'berat_aktual' => 'decimal:2',
         'total_biaya' => 'integer',
+        'waktu_diambil' => 'datetime',
     ];
+
+    /**
+     * Otomatis isi kode_reservasi & kode_pengambilan setiap kali data baru dibuat.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (Reservasi $reservasi) {
+            if (empty($reservasi->kode_reservasi)) {
+                $reservasi->kode_reservasi = static::generateKodeReservasi();
+            }
+
+            if (empty($reservasi->kode_pengambilan)) {
+                $reservasi->kode_pengambilan = static::generateKodePengambilan();
+            }
+        });
+    }
 
     /**
      * Generate kode reservasi unik dengan format RSV-YYYYMMDD-NNN.
@@ -52,6 +73,18 @@ class Reservasi extends Model
         }
 
         return $prefix . str_pad((string) $nextNumber, 3, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Generate PIN unik 6 karakter untuk validasi QR/pengambilan cucian.
+     */
+    public static function generateKodePengambilan(): string
+    {
+        do {
+            $kode = strtoupper(Str::random(6));
+        } while (static::where('kode_pengambilan', $kode)->exists());
+
+        return $kode;
     }
 
     /**

@@ -11,7 +11,7 @@
                             <div class="footer-logo mb-30">
                                 <img src="{{ asset('landing/images/home-two/logo/logo-white.png') }}" alt="Logo White">
                             </div>
-                            <p>Welcome to our best Business Consulting Agency, because it is pain, but occasionally circumstances.</p>
+                            <p>Selamat datang di layanan reservasi laundry terbaik kami, solusi praktis dan terpercaya untuk pakaian bersih, wangi, serta rapi setiap hari.</p>
                             <div class="social-box">
                                 <a href="#"><i class="fab fa-facebook-f"></i></a>
                                 <a href="#"><i class="fab fa-twitter"></i></a>
@@ -27,13 +27,13 @@
                             <!--=== Footer Widget ===-->
                             <div class="footer-widget footer-nav-widget mb-40" data-aos="fade-up" data-aos-duration="1000">
                                 <div class="widget-content">
-                                    <h4 class="widget-title">Explore</h4>
+                                    <h4 class="widget-title">Jelajahi</h4>
                                     <ul class="widget-nav">
-                                        <li><a href="{{ url('/about') }}">About Company</a></li>
-                                        <li><a href="{{ url('/services') }}">Services</a></li>
-                                        <li><a href="{{ url('/project') }}">Recent work</a></li>
-                                        <li><a href="{{ url('/blog') }}">News & media</a></li>
-                                        <li><a href="{{ url('/contact') }}">Contact</a></li>
+                                        <li><a href="{{ url('/about') }}">Tentang Kami</a></li>
+                                        <li><a href="{{ url('/services') }}">Layanan Laundry</a></li>
+                                        <li><a href="{{ url('/project') }}">Hasil Cucian</a></li>
+                                        <li><a href="{{ url('/blog') }}">Tips & Artikel</a></li>
+                                        <li><a href="{{ url('/contact') }}">Kontak</a></li>
                                     </ul>
                                 </div>
                             </div>
@@ -42,14 +42,14 @@
                             <!--=== Footer Widget ===-->
                             <div class="footer-widget footer-contact-info-widget mb-40" data-aos="fade-up" data-aos-duration="1200">
                                 <div class="widget-content">
-                                    <h4 class="widget-title">Contact</h4>
+                                    <h4 class="widget-title">Kontak Kami</h4>
                                     <ul>
                                         <li>
-                                            90 Washington. mg Manchester, Kentucky USA
+                                            Jl. Melati No. 45, Semarang, Jawa Tengah
                                         </li>
                                         <li>
-                                            <a href="mailto:company@gmail.com">company@gmail.com</a>
-                                            <a href="tel:+68(9800)-63020">+68 (9800) - 63020</a>
+                                            <a href="mailto:company@gmail.com">admin@reservasilaundry.com</a>
+                                            <a href="tel:+68(9800)-63020">+62 812-3456-7890</a>
                                         </li>
                                     </ul>
                                 </div>
@@ -61,11 +61,11 @@
                     <!--=== Footer Widget ===-->
                     <div class="footer-widget footer-newsletter-widget" data-aos="fade-up" data-aos-duration="1400">
                         <div class="widget-content">
-                            <h4 class="widget-title">Newsletter</h4>
-                            <p>Sign up to searing weekly newsletter to get the latest updates</p>
+                            <h4 class="widget-title">Info & Promo</h4>
+                            <p>Daftarkan email Anda untuk mendapatkan info promo dan penawaran menarik setiap minggu.</p>
                             <form>
                                 <div class="form-group">
-                                    <input type="email" class="form_control" placeholder="Enter Email Address" name="email" required>
+                                    <input type="email" class="form_control" placeholder="Masukkan Alamat Email" name="email" required>
                                     <button class="submit-btn"><i class="far fa-paper-plane"></i></button>
                                 </div>
                             </form>
@@ -82,14 +82,14 @@
                 <div class="col-md-6">
                     <!--=== Copyright Text ===-->
                     <div class="copyright-text text-md-start text-center">
-                        <p>&copy; All copyright 2025 by Bizzen</p>
+                        <p>&copy; Hak Cipta 2026 oleh Sistem Reservasi Laundry</p>
                     </div>
                 </div>
                 <div class="col-md-6">
                     <!--=== Copyright link ===-->
                     <div class="copyright-link text-md-end text-center">
-                        <a href="{{ route('home') }}">Terms & Conditions</a>
-                        <a href="{{ route('home') }}">Privacy Policy</a>
+                        <a href="{{ route('home') }}">Syarat & Ketentuan</a>
+                        <a href="{{ route('home') }}">Kebijakan Privasi</a>
                     </div>
                 </div>
             </div>
