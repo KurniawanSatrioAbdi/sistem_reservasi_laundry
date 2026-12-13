@@ -17,6 +17,7 @@ use App\Http\Controllers\BlogDetailsController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\NotFoundController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\ReservationController;
 
 // ==========================================
 // HALAMAN PUBLIK (FRONTEND)
@@ -38,6 +39,13 @@ Route::get('/news-standard', [BlogStandardController::class, 'index'])->name('bl
 Route::get('/news-details', [BlogDetailsController::class, 'index'])->name('blog.details');
 Route::get('/contact', [ContactController::class, 'index'])->name('contact');
 
+// Tambahan Alur Reservasi Baru, Pembayaran Midtrans & Tiket QR
+Route::post('/reservations', [ReservationController::class, 'store'])->name('reservations.store');
+Route::get('/reservations/{kode}', [ReservationController::class, 'detail'])->name('reservations.detail');
+Route::post('/reservations/{kode}/pay', [ReservationController::class, 'pay'])->name('reservations.pay');
+Route::post('/reservations/{kode}/verify-payment', [ReservationController::class, 'verifyPayment'])->name('reservations.verify_payment');
+Route::post('/midtrans/callback', [ReservationController::class, 'callback'])->name('midtrans.callback');
+
 // ==========================================
 // HALAMAN AUTH & ADMIN (XELORO)
 // ==========================================
@@ -55,6 +63,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::post('/reservasi', [AdminController::class, 'reservasiStore'])->name('reservasi.store');
     Route::put('/reservasi/{reservasi}', [AdminController::class, 'reservasiUpdate'])->name('reservasi.update');
     Route::delete('/reservasi/{reservasi}', [AdminController::class, 'reservasiDestroy'])->name('reservasi.destroy');
+
+    // Tambahan Admin: Input Berat Tagihan & Validasi QR Pengambilan
+    Route::put('/reservations/{id}/bill', [ReservationController::class, 'updateBill'])->name('reservations.bill');
+    Route::post('/reservations/verify-pickup', [ReservationController::class, 'verifyPickup'])->name('reservations.pickup');
 
     // Layanan & Paket
     Route::get('/layanan', [AdminController::class, 'layananIndex'])->name('layanan.index');

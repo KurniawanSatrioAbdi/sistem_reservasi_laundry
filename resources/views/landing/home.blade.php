@@ -115,7 +115,7 @@
                                         <!--=== Ratings Box ===-->
                                         <div class="rating-box" data-aos="fade-up" data-aos-duration="1200">
                                             <div class="image">
-                                                <img src="{{ asset('landing/images/home-three/service/clutch-logo.png') }}" alt="logo">
+                                                <img src="{{ asset('landing/images/home-three/service/clutch-image.png') }}" alt="logo">
                                             </div>
                                             <div class="ratings-text">
                                                 <div class="ratings">
@@ -288,7 +288,7 @@
                         <div class="container">
                             <div class="row justify-content-center">
                                 <div class="col-lg-7">
-                                    <!--=== Section Title ===-->
+<!--=== Section Title ===-->
                                     <div class="section-title text-center mb-60">
                                         <span class="sub-title" data-aos="fade-down" data-aos-duration="1000">LAYANAN KAMI</span>
                                         <h2 class="text-anm">Semua Kebutuhan Laundry dalam Satu Tempat</h2>
@@ -300,7 +300,7 @@
                         <div class="project-slider">
                             <!--=== Bizzen Project Item ===-->
                             <div class="bizzen-project-item style-three">
-                                <div class="project-thumbnail">
+                                <div class="project-thumbnail" style="border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
                                     <img src="{{ asset('landing/images/home-three/project/project-img1.jpg') }}" alt="Cuci Kiloan">
                                     <div class="hover-overlay"></div>
                                     <div class="hover-content">
@@ -318,7 +318,7 @@
                             </div>
                             <!--=== Bizzen Project Item ===-->
                             <div class="bizzen-project-item style-three">
-                                <div class="project-thumbnail">
+                                <div class="project-thumbnail" style="border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
                                     <img src="{{ asset('landing/images/home-three/project/project-img2.jpg') }}" alt="Cuci Setrika">
                                     <div class="hover-overlay"></div>
                                     <div class="hover-content">
@@ -336,7 +336,7 @@
                             </div>
                             <!--=== Bizzen Project Item ===-->
                             <div class="bizzen-project-item style-three">
-                                <div class="project-thumbnail">
+                                <div class="project-thumbnail" style="border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
                                     <img src="{{ asset('landing/images/home-three/project/project-img3.jpg') }}" alt="Laundry Express">
                                     <div class="hover-overlay"></div>
                                     <div class="hover-content">
@@ -354,7 +354,7 @@
                             </div>
                             <!--=== Bizzen Project Item ===-->
                             <div class="bizzen-project-item style-three">
-                                <div class="project-thumbnail">
+                                <div class="project-thumbnail" style="border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
                                     <img src="{{ asset('landing/images/home-three/project/project-img4.jpg') }}" alt="Cuci Bed Cover">
                                     <div class="hover-overlay"></div>
                                     <div class="hover-content">
@@ -372,7 +372,7 @@
                             </div>
                             <!--=== Bizzen Project Item ===-->
                             <div class="bizzen-project-item style-three">
-                                <div class="project-thumbnail">
+                                <div class="project-thumbnail" style="border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
                                     <img src="{{ asset('landing/images/home-three/project/project-img5.jpg') }}" alt="Cuci Sepatu">
                                     <div class="hover-overlay"></div>
                                     <div class="hover-content">
@@ -390,7 +390,7 @@
                             </div>
                             <!--=== Bizzen Project Item ===-->
                             <div class="bizzen-project-item style-three">
-                                <div class="project-thumbnail">
+                                <div class="project-thumbnail" style="border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
                                     <img src="{{ asset('landing/images/home-three/project/project-img3.jpg') }}" alt="Cuci Gordyn">
                                     <div class="hover-overlay"></div>
                                     <div class="hover-content">
@@ -624,7 +624,7 @@
                                             </div>
                                         @endif
 
-                                        <form class="contact-form" action="{{ route('reservasi.store') }}" method="POST">
+                                        <form class="contact-form" action="{{ route('reservations.store') }}" method="POST">
                                             @csrf
                                             <div class="row">
                                                 <div class="col-md-6">
