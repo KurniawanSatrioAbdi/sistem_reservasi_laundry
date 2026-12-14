@@ -36,7 +36,7 @@
                                                 </h2>
                                             </div>
                                             <div class="col-4 text-right">
-                                                <span class="text-muted">Order <i
+                                                <span class="text-muted">12.5% <i
                                                         class="mdi mdi-arrow-up text-success"></i></span>
                                             </div>
                                         </div>
@@ -64,8 +64,8 @@
                                                 </h2>
                                             </div>
                                             <div class="col-4 text-right">
-                                                <span class="text-muted">Aktif <i
-                                                        class="mdi mdi-arrow-up text-success"></i></span>
+                                                <span class="text-muted">18.71% <i
+                                                        class="mdi mdi-arrow-down text-danger"></i></span>
                                             </div>
                                         </div>
 
@@ -92,7 +92,7 @@
                                                 </h2>
                                             </div>
                                             <div class="col-4 text-right">
-                                                <span class="text-muted">Selesai <i
+                                                <span class="text-muted">57% <i
                                                         class="mdi mdi-arrow-up text-success"></i></span>
                                             </div>
                                         </div>
@@ -116,13 +116,13 @@
                                         </div>
                                         <div class="row d-flex align-items-center mb-4">
                                             <div class="col-8">
-                                                <h2 class="d-flex align-items-center mb-0">
+                                                <h4 class="d-flex align-items-center mb-0">
                                                     Rp {{ number_format($pendapatanBulanIni, 0, ',', '.') }}
-                                                </h2>
+                                                </h4>
                                             </div>
                                             <div class="col-4 text-right">
-                                                <span class="text-muted">Lunas <i
-                                                        class="mdi mdi-arrow-up text-success"></i></span>
+                                                <span class="text-muted">17.8% <i
+                                                        class="mdi mdi-arrow-down text-danger"></i></span>
                                             </div>
                                         </div>
 
@@ -145,15 +145,15 @@
 
                                         <div class="row">
                                             <div class="col-lg-8">
-                                                <h4 class="card-title">Analitik Layanan</h4>
-                                                <p class="card-subtitle mb-4">Ringkasan operasional cucian Kurnia Laundry</p>
+                                                <h4 class="card-title">Statistik Reservasi</h4>
+                                                <p class="card-subtitle mb-4">Ringkasan layanan laundry bulan ini</p>
                                                 <div id="morris-bar-example" class="morris-chart"></div>
                                             </div>
 
                                             <div class="col-lg-4">
 
                                                 <h4 class="card-title">Kapasitas</h4>
-                                                <p class="card-subtitle mb-4">Status Pengerjaan</p>
+                                                <p class="card-subtitle mb-4">Pengerjaan Cucian</p>
 
                                                 <div class="text-center">
                                                     <input data-plugin="knob" data-width="165" data-height="165"
@@ -163,7 +163,7 @@
                                                     <h5 class="text-muted mt-3">Total cucian selesai hari ini</h5>
 
 
-                                                    <p class="text-muted w-75 mx-auto sp-line-2">Pantau progres penimbangan, pencucian, hingga pengantaran ke pelanggan.</p>
+                                                    <p class="text-muted w-75 mx-auto sp-line-2">Pantau cucian masuk, proses pencucian, hingga pengantaran ke pelanggan.</p>
 
                                                     <div class="row mt-3">
                                                         <div class="col-6">
@@ -173,7 +173,7 @@
                                                         </div>
                                                         <div class="col-6">
                                                             <p class="text-muted font-15 mb-1 text-truncate">Siap Antar</p>
-                                                            <h4><i class="fas fa-arrow-up text-success mr-1"></i>{{ $siapDiantarDiambil }}</h4>
+                                                            <h4><i class="fas fa-arrow-down text-danger mr-1"></i>{{ $siapDiantarDiambil }}</h4>
                                                         </div>
 
                                                     </div>
@@ -193,8 +193,8 @@
                                         <div class="row align-items-center">
                                             <div class="col">
                                                 <h4 class="card-title">Transaksi Masuk</h4>
-                                                <p class="card-subtitle mb-4">Periode bulan {{ now()->format('F Y') }}</p>
-                                                <h3>Rp {{ number_format($pendapatanBulanIni, 0, ',', '.') }} <span class="badge badge-soft-success float-right">Lunas</span></h3>
+                                                <p class="card-subtitle mb-4">Periode bulan {{ now()->format('d M Y') }}</p>
+                                                <h4>Rp {{ number_format($pendapatanBulanIni, 0, ',', '.') }} <span class="badge badge-soft-success float-right">+7.5%</span></h4>
                                             </div>
                                         </div> <!-- end row -->
 
@@ -223,6 +223,8 @@
                                                 <li><a href="{{ route('admin.reservasi.index') }}" class="dropdown-item">Data Reservasi</a></li>
                                                 <li><a href="{{ route('admin.layanan.index') }}" class="dropdown-item">Layanan &amp; Paket</a></li>
                                                 <li><a href="{{ route('admin.laporan.index') }}" class="dropdown-item">Laporan Transaksi</a></li>
+                                                <li class="dropdown-divider"></li>
+                                                <li><a href="{{ route('home') }}" class="dropdown-item">Halaman Depan</a></li>
                                             </ul>
                                         </div>
                                         <h4 class="card-title d-inline-block">Total Pendapatan</h4>
@@ -232,7 +234,7 @@
                                         <div class="row text-center mt-4">
                                             <div class="col-6">
                                                 <h4>Rp {{ number_format($pendapatanBulanIni, 0, ',', '.') }}</h4>
-                                                <p class="text-muted mb-0">Pendapatan Bulan Ini</p>
+                                                <p class="text-muted mb-0">Total Pendapatan</p>
                                             </div>
                                             <div class="col-6">
                                                 <h4>{{ $reservasiHariIni }}</h4>
@@ -252,7 +254,8 @@
                                     <div class="card-body">
 
                                         <h4 class="card-title">5 Reservasi Terbaru</h4>
-                                        <p class="card-subtitle mb-4 font-size-13">Daftar antrean order masuk Kurnia Laundry</p>
+                                        <p class="card-subtitle mb-4 font-size-13">Data reservasi terbaru Kurnia Laundry
+                                        </p>
 
                                         <div class="table-responsive">
                                             <table class="table table-centered table-striped table-nowrap mb-0">
@@ -262,7 +265,7 @@
                                                         <th>No. WA</th>
                                                         <th>Layanan</th>
                                                         <th>Status</th>
-                                                        <th>Tanggal Jemput</th>
+                                                        <th>Tanggal</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -282,15 +285,15 @@
                                                                 {{ $item->layanan->nama_layanan ?? '-' }}
                                                             </td>
                                                             <td>
-                                                                <span class="badge {{ $item->badge_status_cucian }}">{{ $item->label_status_cucian }}</span>
+                                                                {{ $item->label_status_cucian }}
                                                             </td>
                                                             <td>
-                                                                {{ $item->tanggal_jemput?->format('d/m/Y') }}
+                                                                {{ $item->tanggal_jemput?->format('m/d/Y') }}
                                                             </td>
                                                         </tr>
                                                     @empty
                                                         <tr>
-                                                            <td colspan="5" class="text-center text-muted">Belum ada data reservasi.</td>
+                                                            <td colspan="5" class="text-center">Belum ada data reservasi.</td>
                                                         </tr>
                                                     @endforelse
                                                 </tbody>

@@ -90,9 +90,8 @@
                                 <th>Pelanggan</th>
                                 <th>Layanan</th>
                                 <th>Jadwal</th>
-                                <th>Berat &amp; Biaya</th>
-                                <th>Status Cucian</th>
-                                <th>Pembayaran</th>
+                                <th>Total &amp; Bayar</th>
+                                <th>Status</th>
                                 <th>Aksi</th>
                             </tr>
                         </thead>
@@ -101,21 +100,18 @@
                                 <tr>
                                     <td>{{ $index + 1 }}</td>
                                     <td>{{ $item->kode_reservasi }}</td>
-                                    <td>{{ $item->nama_pelanggan }} ({{ $item->no_wa }})</td>
+                                    <td>{{ $item->nama_pelanggan }}</td>
                                     <td>{{ $item->layanan->nama_layanan ?? '-' }}</td>
-                                    <td>{{ $item->tanggal_jemput?->format('d/m/Y') }} {{ $item->jam_jemput }}</td>
+                                    <td>{{ $item->tanggal_jemput?->format('d/m/Y') }} ({{ $item->jam_jemput }})</td>
                                     <td>
-                                        {{ $item->berat_aktual !== null ? number_format((float) $item->berat_aktual, 2, ',', '.') . ' ' . ($item->layanan->satuan ?? 'Kg') : 'Belum ditimbang' }}
-                                        - Rp {{ number_format($item->total_biaya, 0, ',', '.') }}
-                                    </td>
-                                    <td><span class="badge {{ $item->badge_status_cucian }}">{{ $item->label_status_cucian }}</span></td>
-                                    <td>
+                                        Rp {{ number_format($item->total_biaya, 0, ',', '.') }}
                                         @if ($item->status_pembayaran === 'lunas')
-                                            <span class="badge badge-soft-success">Lunas ({{ strtoupper($item->metode_pembayaran ?? '-') }})</span>
+                                            <span class="badge badge-soft-success">Lunas</span>
                                         @else
                                             <span class="badge badge-soft-danger">Belum Bayar</span>
                                         @endif
                                     </td>
+                                    <td><span class="badge {{ $item->badge_status_cucian }}">{{ $item->label_status_cucian }}</span></td>
                                     <td>
                                         <a href="javascript:void(0);"
                                             class="btn btn-warning btn-sm"

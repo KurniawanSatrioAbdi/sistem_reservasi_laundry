@@ -49,10 +49,18 @@ Route::post('/midtrans/callback', [ReservationController::class, 'callback'])->n
 // ==========================================
 // HALAMAN AUTH & ADMIN (XELORO)
 // ==========================================
-Route::get('/login', [AdminController::class, 'login'])->name('login');
-Route::get('/register', [AdminController::class, 'register'])->name('register');
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AdminController::class, 'login'])->name('login');
+    Route::post('/login', [AdminController::class, 'loginSubmit'])->name('login.post');
+    Route::get('/register', [AdminController::class, 'register'])->name('register');
+    Route::post('/register', [AdminController::class, 'registerSubmit'])->name('register.post');
+});
 
-Route::prefix('admin')->name('admin.')->group(function () {
+Route::post('/logout', [AdminController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
+
+Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::get('/', function () {
         return redirect()->route('admin.dashboard');
     })->name('index');
@@ -73,6 +81,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::post('/layanan', [AdminController::class, 'layananStore'])->name('layanan.store');
     Route::put('/layanan/{layanan}', [AdminController::class, 'layananUpdate'])->name('layanan.update');
     Route::delete('/layanan/{layanan}', [AdminController::class, 'layananDestroy'])->name('layanan.destroy');
+
+    // Kalender Jadwal
+    Route::get('/kalender', [AdminController::class, 'kalenderIndex'])->name('kalender.index');
 
     // Laporan Transaksi
     Route::get('/laporan', [AdminController::class, 'laporanIndex'])->name('laporan.index');

@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="utf-8" />
-    <title> Xeloro - Admin & Dashboard Template</title>
+    <title>Login Admin - Kurnia Laundry</title>
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta content="Premium Multipurpose Admin & Dashboard Template" name="description" />
     <meta content="MyraStudio" name="author" />
@@ -32,23 +32,41 @@
                                 <div class="col-lg-7">
                                     <div class="p-5">
                                         <div class="text-center mb-5">
-                                            <a href="{{ route('admin.dashboard') }}" class="text-dark font-size-22 font-family-secondary">
-                                                <i class="mdi mdi-alpha-x-circle"></i> <b>XELORO</b>
+                                            <a href="{{ route('home') }}" class="text-dark font-size-22 font-family-secondary">
+                                                <i class="mdi mdi-album"></i> <b>KURNIA LAUNDRY</b>
                                             </a>
                                         </div>
-                                        <h1 class="h5 mb-1">Welcome Back!</h1>
-                                        <p class="text-muted mb-4">Enter your email address and password to access admin panel.</p>
-                                        <form class="user">
+                                        <h1 class="h5 mb-1">Selamat Datang!</h1>
+                                        <p class="text-muted mb-4">Masukkan username dan password untuk mengakses panel admin Kurnia Laundry.</p>
+
+                                        @if (session('success'))
+                                            <div class="alert alert-success" role="alert">
+                                                {{ session('success') }}
+                                            </div>
+                                        @endif
+
+                                        @if ($errors->any())
+                                            <div class="alert alert-danger" role="alert">
+                                                <ul class="mb-0 pl-3">
+                                                    @foreach ($errors->all() as $error)
+                                                        <li>{{ $error }}</li>
+                                                    @endforeach
+                                                </ul>
+                                            </div>
+                                        @endif
+
+                                        <form class="user" action="{{ route('login.post') }}" method="POST">
+                                            @csrf
                                             <div class="form-group">
-                                                <input type="email" class="form-control form-control-user" id="exampleInputEmail" placeholder="Email Address">
+                                                <input type="text" name="username" value="{{ old('username') }}" class="form-control form-control-user" id="exampleInputEmail" placeholder="Username atau Email" required>
                                             </div>
                                             <div class="form-group">
-                                                <input type="password" class="form-control form-control-user" id="exampleInputPassword" placeholder="Password">
+                                                <input type="password" name="password" class="form-control form-control-user" id="exampleInputPassword" placeholder="Password" required>
                                             </div>
-                                            <a href="" class="btn btn-success btn-block waves-effect waves-light"> Log In </a>
+                                            <button type="submit" class="btn btn-success btn-block waves-effect waves-light"> Masuk </button>
 
                                             <div class="text-center mt-4">
-                                                <h5 class="text-muted font-size-16">Sign in using</h5>
+                                                <h5 class="text-muted font-size-16">Masuk menggunakan</h5>
                                             
                                                 <ul class="list-inline mt-3 mb-0">
                                                     <li class="list-inline-item">
@@ -70,8 +88,8 @@
 
                                         <div class="row mt-4">
                                             <div class="col-12 text-center">
-                                                <p class="text-muted mb-2"><a href="pages-recoverpw.html" class="text-muted font-weight-medium ml-1">Forgot your password?</a></p>
-                                                <p class="text-muted mb-0">Don't have an account? <a href="{{ route('register') }}" class="text-muted font-weight-medium ml-1"><b>Sign Up</b></a></p>
+                                                <p class="text-muted mb-2"><a href="{{ route('home') }}" class="text-muted font-weight-medium ml-1">Kembali ke Halaman Utama</a></p>
+                                                <p class="text-muted mb-0">Belum punya akun? <a href="{{ route('register') }}" class="text-muted font-weight-medium ml-1"><b>Daftar</b></a></p>
                                             </div> <!-- end col -->
                                         </div>
                                         <!-- end row -->

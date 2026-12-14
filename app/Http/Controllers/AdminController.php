@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Layanan;
 use App\Models\Reservasi;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class AdminController extends Controller
@@ -15,9 +17,89 @@ class AdminController extends Controller
         return view('login');
     }
 
+    /**
+     * Proses autentikasi login admin/staf menggunakan username atau email.
+     */
+    public function loginSubmit(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'username' => ['required', 'string'],
+            'password' => ['required', 'string'],
+        ], [
+            'username.required' => 'Username wajib diisi.',
+            'password.required' => 'Password wajib diisi.',
+        ]);
+
+        $loginField = filter_var($validated['username'], FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+
+        if (Auth::attempt([$loginField => $validated['username'], 'password' => $validated['password']])) {
+            $request->session()->regenerate();
+
+            return redirect()->intended(route('admin.dashboard'));
+        }
+
+        return back()
+            ->withErrors(['username' => 'Username atau password tidak sesuai.'])
+            ->onlyInput('username');
+    }
+
     public function register(): View
     {
         return view('register');
+    }
+
+    /**
+     * Proses registrasi akun baru dan langsung login.
+     */
+    public function registerSubmit(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'first_name' => ['required', 'string', 'max:100'],
+            'last_name' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:5', 'confirmed'],
+        ], [
+            'first_name.required' => 'Nama depan wajib diisi.',
+            'last_name.required' => 'Nama belakang wajib diisi.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email sudah terdaftar.',
+            'password.required' => 'Password wajib diisi.',
+            'password.min' => 'Password minimal 5 karakter.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
+        ]);
+
+        $baseUsername = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', strstr($validated['email'], '@', true) ?: $validated['first_name']));
+        $username = $baseUsername !== '' ? $baseUsername : 'user';
+        $counter = 1;
+        while (User::where('username', $username)->exists()) {
+            $username = ($baseUsername !== '' ? $baseUsername : 'user') . $counter++;
+        }
+
+        $user = User::create([
+            'name' => trim($validated['first_name'] . ' ' . $validated['last_name']),
+            'username' => $username,
+            'email' => $validated['email'],
+            'role' => 'admin',
+            'password' => $validated['password'],
+        ]);
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return redirect()->route('admin.dashboard');
+    }
+
+    /**
+     * Proses logout dari panel admin.
+     */
+    public function logout(Request $request): RedirectResponse
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login')->with('success', 'Anda berhasil keluar.');
     }
 
     /**
@@ -236,6 +318,48 @@ class AdminController extends Controller
         return redirect()
             ->route('admin.layanan.index')
             ->with('success', 'Layanan "' . $nama . '" berhasil dihapus.');
+    }
+
+    /**
+     * Halaman kalender jadwal penjemputan dan pengerjaan laundry.
+     */
+    public function kalenderIndex(): View
+    {
+        $reservasis = Reservasi::with('layanan')
+            ->orderBy('tanggal_jemput')
+            ->get();
+
+        $events = $reservasis->map(function (Reservasi $item) {
+            $className = match ($item->status_cucian) {
+                'menunggu_konfirmasi' => 'bg-warning',
+                'dijemput' => 'bg-info',
+                'dicuci' => 'bg-primary',
+                'selesai' => 'bg-success',
+                'diantar_diambil' => 'bg-secondary',
+                default => 'bg-dark',
+            };
+
+            return [
+                'id' => $item->id,
+                'title' => $item->kode_reservasi . ' - ' . $item->nama_pelanggan . ' (' . $item->jam_jemput . ')',
+                'start' => $item->tanggal_jemput?->format('Y-m-d'),
+                'className' => $className,
+                'kode' => $item->kode_reservasi,
+                'pelanggan' => $item->nama_pelanggan,
+                'no_wa' => $item->no_wa,
+                'alamat' => $item->alamat,
+                'layanan' => $item->layanan->nama_layanan ?? '-',
+                'jenis' => $item->jenis_pengantaran === 'pickup_delivery' ? 'Antar Jemput' : 'Drop Off',
+                'tanggal' => $item->tanggal_jemput?->format('d/m/Y') ?? '-',
+                'jam' => $item->jam_jemput,
+                'status' => $item->label_status_cucian,
+                'pembayaran' => $item->status_pembayaran === 'lunas' ? 'Lunas' : 'Belum Bayar',
+                'total' => 'Rp ' . number_format($item->total_biaya, 0, ',', '.'),
+                'wa_url' => $item->whatsapp_url,
+            ];
+        })->values();
+
+        return view('admin.kalender', compact('events'));
     }
 
     /**

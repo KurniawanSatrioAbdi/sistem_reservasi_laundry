@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="utf-8" />
-    <title> Xeloro - Admin & Dashboard Template</title>
+    <title>Daftar Admin - Kurnia Laundry</title>
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta content="Premium Multipurpose Admin & Dashboard Template" name="description" />
     <meta content="MyraStudio" name="author" />
@@ -32,36 +32,48 @@
                                 <div class="col-lg-7">
                                     <div class="p-5">
                                         <div class="text-center mb-5">
-                                            <a href="{{ route('admin.dashboard') }}" class="text-dark font-size-22 font-family-secondary">
-                                                <i class="mdi mdi-alpha-x-circle"></i> <b>XELORO</b>
+                                            <a href="{{ route('home') }}" class="text-dark font-size-22 font-family-secondary">
+                                                <i class="mdi mdi-album"></i> <b>KURNIA LAUNDRY</b>
                                             </a>
                                         </div>
-                                        <h1 class="h5 mb-1">Create an Account!</h1>
-                                        <p class="text-muted mb-4">Don't have an account? Create your own account, it takes less than a minute</p>
-                                        <form class="user">
+                                        <h1 class="h5 mb-1">Buat Akun Admin!</h1>
+                                        <p class="text-muted mb-4">Belum punya akun? Buat akun baru untuk mengelola reservasi Kurnia Laundry.</p>
+
+                                        @if ($errors->any())
+                                            <div class="alert alert-danger" role="alert">
+                                                <ul class="mb-0 pl-3">
+                                                    @foreach ($errors->all() as $error)
+                                                        <li>{{ $error }}</li>
+                                                    @endforeach
+                                                </ul>
+                                            </div>
+                                        @endif
+
+                                        <form class="user" action="{{ route('register.post') }}" method="POST">
+                                            @csrf
                                             <div class="form-group row">
                                                 <div class="col-sm-6 mb-3 mb-sm-0">
-                                                    <input type="text" class="form-control form-control-user" id="exampleFirstName" placeholder="First Name">
+                                                    <input type="text" name="first_name" value="{{ old('first_name') }}" class="form-control form-control-user" id="exampleFirstName" placeholder="Nama Depan" required>
                                                 </div>
                                                 <div class="col-sm-6">
-                                                    <input type="text" class="form-control form-control-user" id="exampleLastName" placeholder="Last Name">
+                                                    <input type="text" name="last_name" value="{{ old('last_name') }}" class="form-control form-control-user" id="exampleLastName" placeholder="Nama Belakang" required>
                                                 </div>
                                             </div>
                                             <div class="form-group">
-                                                <input type="email" class="form-control form-control-user" id="exampleInputEmail" placeholder="Email Address">
+                                                <input type="email" name="email" value="{{ old('email') }}" class="form-control form-control-user" id="exampleInputEmail" placeholder="Alamat Email" required>
                                             </div>
                                             <div class="form-group row">
                                                 <div class="col-sm-6 mb-3 mb-sm-0">
-                                                    <input type="password" class="form-control form-control-user" id="exampleInputPassword" placeholder="Password">
+                                                    <input type="password" name="password" class="form-control form-control-user" id="exampleInputPassword" placeholder="Password" required>
                                                 </div>
                                                 <div class="col-sm-6">
-                                                    <input type="password" class="form-control form-control-user" id="exampleRepeatPassword" placeholder="Repeat Password">
+                                                    <input type="password" name="password_confirmation" class="form-control form-control-user" id="exampleRepeatPassword" placeholder="Ulangi Password" required>
                                                 </div>
                                             </div>
-                                            <a href="" class="btn btn-success btn-block waves-effect waves-light"> Register Account </a>
+                                            <button type="submit" class="btn btn-success btn-block waves-effect waves-light"> Daftar Akun </button>
 
                                             <div class="text-center mt-4">
-                                                <h5 class="text-muted font-size-16">Sign up using</h5>
+                                                <h5 class="text-muted font-size-16">Daftar menggunakan</h5>
                                             
                                                 <ul class="list-inline mt-3 mb-0">
                                                     <li class="list-inline-item">
@@ -83,7 +95,7 @@
 
                                         <div class="row mt-4">
                                             <div class="col-12 text-center">
-                                                <p class="text-muted mb-0">Already have account?  <a href="{{ route('login') }}" class="text-muted font-weight-medium ml-1"><b>Sign In</b></a></p>
+                                                <p class="text-muted mb-0">Sudah punya akun? <a href="{{ route('login') }}" class="text-muted font-weight-medium ml-1"><b>Masuk</b></a></p>
                                             </div> <!-- end col -->
                                         </div>
                                         <!-- end row -->
