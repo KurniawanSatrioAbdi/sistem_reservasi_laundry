@@ -24,6 +24,20 @@ class HomeController extends Controller
     }
 
     /**
+     * Halaman khusus formulir pemesanan / reservasi laundry.
+     */
+    public function pesan(Request $request): View
+    {
+        $layanans = Layanan::where('status', 'aktif')
+            ->orderBy('id')
+            ->get();
+
+        $selectedLayananId = $request->query('layanan');
+
+        return view('landing.pesan', compact('layanans', 'selectedLayananId'));
+    }
+
+    /**
      * Simpan pemesanan reservasi dari halaman publik.
      */
     public function storeReservasi(Request $request): RedirectResponse
@@ -79,12 +93,14 @@ class HomeController extends Controller
      */
     public function cekStatus(Request $request): View
     {
-        $kode = trim((string) $request->query('kode', ''));
+        $rawKode = trim((string) $request->query('kode', ''));
+        $kode = $rawKode !== '' ? Reservasi::extractKodeFromScan($rawKode) : '';
         $reservasi = null;
 
         if ($kode !== '') {
             $reservasi = Reservasi::with('layanan')
                 ->where('kode_reservasi', $kode)
+                ->orWhere('kode_pengambilan', strtoupper($kode))
                 ->first();
         }
 

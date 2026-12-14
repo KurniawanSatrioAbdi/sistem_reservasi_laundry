@@ -74,24 +74,41 @@
                         @endif
                     </table>
 
+                    <!-- Kotak QR Code Reservasi (Selalu Tampil Sejak Pemesanan Dibuat) -->
+                    <div class="p-4 rounded mb-4 text-center" style="background: #ffffff; border: 1px solid #e2e8f0;">
+                        <h5 class="mb-1"><i class="fas fa-qrcode me-1 text-primary"></i> QR Code Reservasi Anda</h5>
+                        <p class="text-muted small mb-3">Simpan atau screenshot QR Code ini. Cukup scan QR tanpa perlu mengetik kode saat cek status atau ambil cucian.</p>
+
+                        <div class="d-inline-block p-3 bg-light rounded mb-3" style="border: 1px solid #e2e8f0;">
+                            <div id="qrcode-reservasi" class="d-flex justify-content-center mb-2"></div>
+                            <div class="small text-muted">KODE RESERVASI</div>
+                            <div class="fw-bold fs-6">{{ $reservasi->kode_reservasi }}</div>
+                            @if ($reservasi->status_pembayaran === 'lunas')
+                                <div class="small text-muted mt-2">PIN PENGAMBILAN</div>
+                                <span class="badge bg-dark fs-6 px-3 py-2">{{ $reservasi->kode_pengambilan }}</span>
+                            @endif
+                        </div>
+
+                        <div class="d-flex flex-wrap justify-content-center gap-2">
+                            <button type="button" id="btn-download-qr" class="btn btn-outline-primary btn-sm px-3">
+                                <i class="fas fa-download me-1"></i> Simpan QR Code (PNG)
+                            </button>
+                            <a href="{{ route('cek.status', ['kode' => $reservasi->kode_reservasi]) }}" class="btn btn-outline-secondary btn-sm px-3">
+                                <i class="fas fa-search me-1"></i> Cek Progres Cucian
+                            </a>
+                        </div>
+                    </div>
+
                     <!-- Kotak Aksi Dinamis -->
                     <div class="p-4 rounded" style="background: #f7f9fc; border: 1px dashed #cbd5e1;">
                         @if ($reservasi->status_pembayaran === 'lunas')
-                            <!-- TAHAP 3: SUDAH LUNAS -> TAMPIL QR CODE & PIN PENGAMBILAN -->
+                            <!-- TAHAP 3: SUDAH LUNAS -->
                             <div class="text-center py-2">
                                 <h5 class="text-success mb-1"><i class="fas fa-check-circle me-1"></i> Pembayaran Lunas!</h5>
                                 <p class="text-muted mb-3">
                                     Total dibayar: <strong>Rp {{ number_format($reservasi->total_biaya, 0, ',', '.') }}</strong>.<br>
-                                    Simpan atau tunjukkan <strong>QR Code / PIN</strong> di bawah ini kepada petugas saat mengambil cucian.
+                                    Tunjukkan <strong>QR Code / PIN ({{ $reservasi->kode_pengambilan }})</strong> di atas kepada petugas saat mengambil cucian.
                                 </p>
-
-                                <div class="d-inline-block p-4 bg-white rounded shadow-sm mb-3" style="border: 1px solid #e2e8f0;">
-                                    <div id="qrcode-pengambilan" class="d-flex justify-content-center mb-3"></div>
-                                    <div class="small text-muted">KODE RESERVASI</div>
-                                    <div class="fw-bold fs-6 mb-2">{{ $reservasi->kode_reservasi }}</div>
-                                    <div class="small text-muted">PIN PENGAMBILAN</div>
-                                    <span class="badge bg-dark fs-5 px-3 py-2">{{ $reservasi->kode_pengambilan }}</span>
-                                </div>
 
                                 <div>
                                     <a href="{{ route('cek.status', ['kode' => $reservasi->kode_reservasi]) }}" class="theme-btn style-one">
@@ -99,18 +116,6 @@
                                     </a>
                                 </div>
                             </div>
-
-                            <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-                            <script>
-                                new QRCode(document.getElementById("qrcode-pengambilan"), {
-                                    text: "{{ $reservasi->kode_reservasi }}",
-                                    width: 170,
-                                    height: 170,
-                                    colorDark: "#1e293b",
-                                    colorLight: "#ffffff",
-                                    correctLevel: QRCode.CorrectLevel.H
-                                });
-                            </script>
 
                         @elseif ($reservasi->total_biaya > 0)
                             <!-- TAHAP 2: SUDAH DITIMBANG ADMIN -> TOMBOL BAYAR MIDTRANS -->
@@ -158,6 +163,40 @@
         </div>
     </div>
 </section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+    (function () {
+        var qrBox = document.getElementById("qrcode-reservasi");
+        if (qrBox && typeof QRCode !== "undefined") {
+            new QRCode(qrBox, {
+                text: @json(route('cek.status', ['kode' => $reservasi->kode_reservasi])),
+                width: 170,
+                height: 170,
+                colorDark: "#1e293b",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+
+        var btnDl = document.getElementById("btn-download-qr");
+        if (btnDl && qrBox) {
+            btnDl.addEventListener("click", function () {
+                var canvas = qrBox.querySelector("canvas");
+                var img = qrBox.querySelector("img");
+                var dataUrl = canvas ? canvas.toDataURL("image/png") : (img ? img.src : null);
+                if (!dataUrl) return;
+
+                var a = document.createElement("a");
+                a.href = dataUrl;
+                a.download = "QR-{{ $reservasi->kode_reservasi }}.png";
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            });
+        }
+    })();
+</script>
 
 @if ($reservasi->total_biaya > 0 && $reservasi->status_pembayaran !== 'lunas')
     <script src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="{{ config('midtrans.client_key') }}"></script>

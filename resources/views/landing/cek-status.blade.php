@@ -27,15 +27,16 @@
                 <div class="col-xl-8 col-lg-10">
                     <div class="p-4 p-md-5 mb-4" style="background: #ffffff; border: 1px solid #e9ecef; border-radius: 12px;">
                         <h3 class="mb-2 text-center">Lacak Progres Laundry Anda</h3>
-                        <p class="text-muted text-center mb-4">Masukkan kode reservasi yang Anda terima saat pemesanan (contoh: <code>RSV-{{ now()->format('Ymd') }}-001</code>).</p>
+                        <p class="text-muted text-center mb-4">Masukkan kode reservasi / PIN atau langsung scan QR Code tanpa perlu mengetik.</p>
 
-                        <form action="{{ route('cek.status') }}" method="GET" class="row g-2 align-items-center justify-content-center">
+                        <form id="form-cek-status" action="{{ route('cek.status') }}" method="GET" class="row g-2 align-items-center justify-content-center">
                             <div class="col-md-8">
                                 <input type="text"
+                                    id="input-kode-cek"
                                     name="kode"
                                     class="form_control"
                                     value="{{ $kode }}"
-                                    placeholder="Masukkan Kode Reservasi (contoh: RSV-{{ now()->format('Ymd') }}-001)"
+                                    placeholder="Masukkan Kode Reservasi atau PIN (contoh: RSV-{{ now()->format('Ymd') }}-001)"
                                     required>
                             </div>
                             <div class="col-md-4">
@@ -44,6 +45,24 @@
                                 </button>
                             </div>
                         </form>
+
+                        <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+                            <button type="button" id="btn-scan-kamera-cek" class="btn btn-outline-primary btn-sm px-3">
+                                <i class="fas fa-camera me-1"></i> Scan QR Kamera
+                            </button>
+                            <label for="input-qr-file-cek" class="btn btn-outline-secondary btn-sm px-3 mb-0" style="cursor: pointer;">
+                                <i class="fas fa-image me-1"></i> Upload Gambar QR
+                            </label>
+                            <input type="file" id="input-qr-file-cek" accept="image/*" class="d-none">
+                        </div>
+
+                        <div id="qr-reader-cek-wrap" class="mt-3 d-none text-center">
+                            <div id="qr-reader-cek" class="mx-auto" style="max-width: 340px;"></div>
+                            <button type="button" id="btn-stop-kamera-cek" class="btn btn-sm btn-danger mt-2">
+                                Tutup Kamera
+                            </button>
+                        </div>
+                        <div id="qr-cek-error" class="alert alert-danger mt-3 d-none mb-0 small"></div>
                     </div>
 
                     @if ($kode !== '' && !$reservasi)
@@ -156,11 +175,30 @@
                                 </table>
                             </div>
 
+                            <div class="text-center p-3 mb-4 rounded" style="background: #f8f9fa; border: 1px dashed #cbd5e1;">
+                                <div id="qrcode-cek-status" class="d-flex justify-content-center mb-2"></div>
+                                <div class="small text-muted">Simpan QR Code ini untuk scan cepat tanpa mengetik</div>
+                                @if ($reservasi->status_pembayaran === 'lunas' && $reservasi->kode_pengambilan)
+                                    <div class="mt-2">
+                                        <span class="small text-muted">PIN Pengambilan:</span>
+                                        <span class="badge bg-dark px-2 py-1">{{ $reservasi->kode_pengambilan }}</span>
+                                    </div>
+                                @endif
+                                <div class="mt-2 d-flex flex-wrap justify-content-center gap-2">
+                                    <button type="button" id="btn-download-qr-cek" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-download me-1"></i> Simpan QR (PNG)
+                                    </button>
+                                    <a href="{{ route('reservations.detail', $reservasi->kode_reservasi) }}" class="btn btn-sm btn-primary">
+                                        <i class="fas fa-ticket-alt me-1"></i> Tiket &amp; Pembayaran
+                                    </a>
+                                </div>
+                            </div>
+
                             <div class="d-flex flex-wrap justify-content-between gap-2">
                                 <a href="{{ route('home') }}" class="btn btn-outline-secondary">
                                     <i class="fas fa-arrow-left me-1"></i> Kembali ke Beranda
                                 </a>
-                                <a href="{{ route('home') }}#form-reservasi" class="theme-btn style-one">
+                                <a href="{{ route('pesan') }}" class="theme-btn style-one">
                                     Pesan Laundry Lagi <i class="far fa-arrow-right"></i>
                                 </a>
                             </div>
@@ -170,4 +208,136 @@
             </div>
         </div>
     </section><!--======  End Tracking Section  ======-->
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script>
+        (function () {
+            function extractKode(decoded) {
+                var text = String(decoded || '').trim();
+                var match = text.match(/RSV-\d{8}-\d+/i);
+                if (match) return match[0].toUpperCase();
+                return text;
+            }
+
+            function submitKode(decoded) {
+                var input = document.getElementById('input-kode-cek');
+                var form = document.getElementById('form-cek-status');
+                if (input && form) {
+                    input.value = extractKode(decoded);
+                    form.submit();
+                }
+            }
+
+            var errorBox = document.getElementById('qr-cek-error');
+            function showQrError(msg) {
+                if (!errorBox) return;
+                errorBox.textContent = msg;
+                errorBox.classList.remove('d-none');
+            }
+
+            // Render QR Code hasil pencarian
+            var qrResultBox = document.getElementById('qrcode-cek-status');
+            @if ($reservasi)
+                if (qrResultBox && typeof QRCode !== 'undefined') {
+                    new QRCode(qrResultBox, {
+                        text: @json(route('cek.status', ['kode' => $reservasi->kode_reservasi])),
+                        width: 150,
+                        height: 150,
+                        colorDark: '#1e293b',
+                        colorLight: '#ffffff',
+                        correctLevel: QRCode.CorrectLevel.H
+                    });
+                }
+
+                var btnDlCek = document.getElementById('btn-download-qr-cek');
+                if (btnDlCek && qrResultBox) {
+                    btnDlCek.addEventListener('click', function () {
+                        var canvas = qrResultBox.querySelector('canvas');
+                        var img = qrResultBox.querySelector('img');
+                        var dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : null);
+                        if (!dataUrl) return;
+                        var a = document.createElement('a');
+                        a.href = dataUrl;
+                        a.download = 'QR-{{ $reservasi->kode_reservasi }}.png';
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                    });
+                }
+            @endif
+
+            // Scanner Kamera & Upload Gambar QR
+            var html5Qr = null;
+            var wrap = document.getElementById('qr-reader-cek-wrap');
+            var btnStart = document.getElementById('btn-scan-kamera-cek');
+            var btnStop = document.getElementById('btn-stop-kamera-cek');
+            var fileInput = document.getElementById('input-qr-file-cek');
+
+            function stopCamera() {
+                if (html5Qr && html5Qr.isScanning) {
+                    html5Qr.stop().then(function () {
+                        wrap.classList.add('d-none');
+                    }).catch(function () {
+                        wrap.classList.add('d-none');
+                    });
+                } else if (wrap) {
+                    wrap.classList.add('d-none');
+                }
+            }
+
+            if (btnStart) {
+                btnStart.addEventListener('click', function () {
+                    if (errorBox) errorBox.classList.add('d-none');
+                    if (typeof Html5Qrcode === 'undefined') {
+                        showQrError('Library scanner QR belum termuat. Silakan periksa koneksi internet.');
+                        return;
+                    }
+                    wrap.classList.remove('d-none');
+                    if (!html5Qr) {
+                        html5Qr = new Html5Qrcode('qr-reader-cek');
+                    }
+                    html5Qr.start(
+                        { facingMode: 'environment' },
+                        { fps: 10, qrbox: { width: 220, height: 220 } },
+                        function (decodedText) {
+                            stopCamera();
+                            submitKode(decodedText);
+                        }
+                    ).catch(function () {
+                        wrap.classList.add('d-none');
+                        showQrError('Kamera tidak dapat diakses. Pastikan izin kamera aktif atau gunakan Upload Gambar QR.');
+                    });
+                });
+            }
+
+            if (btnStop) {
+                btnStop.addEventListener('click', stopCamera);
+            }
+
+            if (fileInput) {
+                fileInput.addEventListener('change', function (e) {
+                    if (errorBox) errorBox.classList.add('d-none');
+                    var file = e.target.files && e.target.files[0];
+                    if (!file) return;
+                    if (typeof Html5Qrcode === 'undefined') {
+                        showQrError('Library scanner QR belum termuat.');
+                        return;
+                    }
+                    var scanner = html5Qr || new Html5Qrcode('qr-reader-cek');
+                    scanner.scanFile(file, true)
+                        .then(function (decodedText) {
+                            submitKode(decodedText);
+                        })
+                        .catch(function () {
+                            showQrError('QR Code tidak terbaca pada gambar tersebut. Pastikan gambar jelas.');
+                        });
+                });
+            }
+
+            @if (request('scan'))
+                if (btnStart) btnStart.click();
+            @endif
+        })();
+    </script>
 @endsection

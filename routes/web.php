@@ -23,6 +23,7 @@ use App\Http\Controllers\ReservationController;
 // HALAMAN PUBLIK (FRONTEND)
 // ==========================================
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/pesan', [HomeController::class, 'pesan'])->name('pesan');
 Route::post('/reservasi', [HomeController::class, 'storeReservasi'])->name('reservasi.store');
 Route::get('/cek-status', [HomeController::class, 'cekStatus'])->name('cek.status');
 Route::get('/about', [AboutController::class, 'index'])->name('about');
@@ -87,6 +88,11 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
 
     // Laporan Transaksi
     Route::get('/laporan', [AdminController::class, 'laporanIndex'])->name('laporan.index');
+
+    // Notifikasi Real-time & Bahasa Header
+    Route::get('/notifications', [AdminController::class, 'notifications'])->name('notifications');
+    Route::post('/notifications/read', [AdminController::class, 'notificationsRead'])->name('notifications.read');
+    Route::get('/lang/{locale}', [AdminController::class, 'switchLanguage'])->name('lang');
 });
 
 // ==========================================

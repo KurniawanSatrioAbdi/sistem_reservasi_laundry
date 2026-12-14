@@ -205,7 +205,7 @@ class ReservationController extends Controller
             'kode' => 'required|string',
         ]);
 
-        $kode = trim($request->kode);
+        $kode = Reservasi::extractKodeFromScan((string) $request->kode);
 
         $reservasi = Reservasi::where('kode_reservasi', $kode)
             ->orWhere('kode_pengambilan', strtoupper($kode))

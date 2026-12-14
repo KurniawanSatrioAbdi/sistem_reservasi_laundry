@@ -257,6 +257,10 @@
                 $('#edit_estimasi_hari').val(button.data('estimasi'));
                 $('#edit_status').val(button.data('status'));
             });
+
+            @if (request('aksi') === 'tambah')
+                $('#modalTambahLayanan').modal('show');
+            @endif
         });
     </script>
 @endpush

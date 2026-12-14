@@ -59,7 +59,7 @@
                             </ul>
                         </div>
                         <div class="pricing-footer">
-                            <a href="{{ route('home') }}#form-reservasi" class="theme-btn style-one">Pesan Sekarang <i class="far fa-arrow-right"></i></a>
+                            <a href="{{ route('pesan') }}" class="theme-btn style-one">Pesan Sekarang <i class="far fa-arrow-right"></i></a>
                         </div>
                     </div>
                 </div>
@@ -85,7 +85,7 @@
                             </ul>
                         </div>
                         <div class="pricing-footer">
-                            <a href="{{ route('home') }}#form-reservasi" class="theme-btn style-one">Pesan Sekarang <i class="far fa-arrow-right"></i></a>
+                            <a href="{{ route('pesan') }}" class="theme-btn style-one">Pesan Sekarang <i class="far fa-arrow-right"></i></a>
                         </div>
                     </div>
                 </div>
@@ -110,7 +110,7 @@
                             </ul>
                         </div>
                         <div class="pricing-footer">
-                            <a href="{{ route('home') }}#form-reservasi" class="theme-btn style-one">Pesan Sekarang <i class="far fa-arrow-right"></i></a>
+                            <a href="{{ route('pesan') }}" class="theme-btn style-one">Pesan Sekarang <i class="far fa-arrow-right"></i></a>
                         </div>
                     </div>
                 </div>

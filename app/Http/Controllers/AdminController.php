@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Layanan;
 use App\Models\Reservasi;
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -135,6 +136,8 @@ class AdminController extends Controller
     public function reservasiIndex(Request $request): View
     {
         $statusFilter = $request->query('status');
+        $rawSearch = trim((string) $request->query('q', ''));
+        $search = $rawSearch !== '' ? Reservasi::extractKodeFromScan($rawSearch) : '';
         $allowedStatuses = [
             'menunggu_konfirmasi',
             'dijemput',
@@ -151,12 +154,21 @@ class AdminController extends Controller
             $statusFilter = null;
         }
 
+        if ($search !== '') {
+            $query->where(function ($subQuery) use ($search) {
+                $subQuery->where('kode_reservasi', 'like', '%' . $search . '%')
+                    ->orWhere('kode_pengambilan', 'like', '%' . $search . '%')
+                    ->orWhere('nama_pelanggan', 'like', '%' . $search . '%')
+                    ->orWhere('no_wa', 'like', '%' . $search . '%');
+            });
+        }
+
         $reservasis = $query->get();
         $layanans = Layanan::where('status', 'aktif')
             ->orderBy('nama_layanan')
             ->get();
 
-        return view('admin.reservasi', compact('reservasis', 'layanans', 'statusFilter'));
+        return view('admin.reservasi', compact('reservasis', 'layanans', 'statusFilter', 'search'));
     }
 
     /**
@@ -174,7 +186,7 @@ class AdminController extends Controller
             'jam_jemput' => ['required', 'string', 'max:50'],
             'berat_aktual' => ['nullable', 'numeric', 'min:0'],
             'status_pembayaran' => ['required', 'in:belum_bayar,lunas'],
-            'metode_pembayaran' => ['nullable', 'required_if:status_pembayaran,lunas', 'in:tunai,qris,transfer'],
+            'metode_pembayaran' => ['nullable', 'required_if:status_pembayaran,lunas', 'string', 'max:50'],
             'status_cucian' => ['required', 'in:menunggu_konfirmasi,dijemput,dicuci,selesai,diantar_diambil'],
             'catatan' => ['nullable', 'string'],
         ], [
@@ -188,8 +200,13 @@ class AdminController extends Controller
         $totalBiaya = $berat !== null ? (int) round($berat * $layanan->harga) : 0;
 
         $validated['kode_reservasi'] = Reservasi::generateKodeReservasi();
+        $validated['kode_pengambilan'] = Reservasi::generateKodePengambilan();
         $validated['berat_aktual'] = $berat;
         $validated['total_biaya'] = $totalBiaya;
+
+        if ($validated['status_cucian'] === 'diantar_diambil') {
+            $validated['waktu_diambil'] = now();
+        }
 
         if ($validated['status_pembayaran'] === 'belum_bayar') {
             $validated['metode_pembayaran'] = null;
@@ -211,7 +228,7 @@ class AdminController extends Controller
             'berat_aktual' => ['nullable', 'numeric', 'min:0'],
             'status_cucian' => ['required', 'in:menunggu_konfirmasi,dijemput,dicuci,selesai,diantar_diambil'],
             'status_pembayaran' => ['required', 'in:belum_bayar,lunas'],
-            'metode_pembayaran' => ['nullable', 'required_if:status_pembayaran,lunas', 'in:tunai,qris,transfer'],
+            'metode_pembayaran' => ['nullable', 'required_if:status_pembayaran,lunas', 'string', 'max:50'],
             'catatan' => ['nullable', 'string'],
         ], [
             'metode_pembayaran.required_if' => 'Metode pembayaran wajib dipilih jika status pembayaran Lunas.',
@@ -224,10 +241,18 @@ class AdminController extends Controller
         $hargaSatuan = $reservasi->layanan ? $reservasi->layanan->harga : 0;
         $totalBiaya = $berat !== null ? (int) round($berat * $hargaSatuan) : 0;
 
+        $waktuDiambil = $reservasi->waktu_diambil;
+        if ($validated['status_cucian'] === 'diantar_diambil' && !$waktuDiambil) {
+            $waktuDiambil = now();
+        } elseif ($validated['status_cucian'] !== 'diantar_diambil') {
+            $waktuDiambil = null;
+        }
+
         $reservasi->update([
             'berat_aktual' => $berat,
             'total_biaya' => $totalBiaya,
             'status_cucian' => $validated['status_cucian'],
+            'waktu_diambil' => $waktuDiambil,
             'status_pembayaran' => $validated['status_pembayaran'],
             'metode_pembayaran' => $validated['status_pembayaran'] === 'lunas' ? $validated['metode_pembayaran'] : null,
             'catatan' => $validated['catatan'] ?? null,
@@ -394,5 +419,89 @@ class AdminController extends Controller
             'totalBerat',
             'totalPendapatan'
         ));
+    }
+
+    /**
+     * Endpoint JSON untuk polling notifikasi reservasi terbaru (dari landing maupun admin).
+     */
+    public function notifications(): JsonResponse
+    {
+        return response()->json(static::buildNotificationsPayload());
+    }
+
+    /**
+     * Tandai notifikasi reservasi terbaru sebagai sudah dilihat di session.
+     */
+    public function notificationsRead(): JsonResponse
+    {
+        $latestId = (int) (Reservasi::max('id') ?? 0);
+        session(['notif_last_seen_id' => $latestId]);
+
+        return response()->json([
+            'status' => 'ok',
+            'last_seen_id' => $latestId,
+        ]);
+    }
+
+    /**
+     * Ganti bahasa tampilan header admin dan simpan ke session.
+     */
+    public function switchLanguage(string $locale): RedirectResponse
+    {
+        $allowed = ['id', 'en', 'es', 'de', 'it', 'ru'];
+        if (in_array($locale, $allowed, true)) {
+            session(['admin_locale' => $locale]);
+            app()->setLocale($locale);
+        }
+
+        return back();
+    }
+
+    /**
+     * Bangun data notifikasi terbaru dan jumlah belum dibaca untuk header admin.
+     */
+    public static function buildNotificationsPayload(): array
+    {
+        $lastSeenId = session('notif_last_seen_id');
+
+        if ($lastSeenId !== null) {
+            $unreadCount = Reservasi::where('id', '>', (int) $lastSeenId)->count();
+        } else {
+            $unreadCount = Reservasi::where('status_cucian', 'menunggu_konfirmasi')->count();
+        }
+
+        $items = Reservasi::with('layanan')
+            ->latest('id')
+            ->take(8)
+            ->get()
+            ->map(function (Reservasi $item) use ($lastSeenId) {
+                $isNew = $lastSeenId !== null
+                    ? $item->id > (int) $lastSeenId
+                    : $item->status_cucian === 'menunggu_konfirmasi';
+
+                $iconBg = $item->status_pembayaran === 'lunas'
+                    ? 'bg-success'
+                    : ($item->status_cucian === 'menunggu_konfirmasi' ? 'bg-warning' : 'bg-primary');
+
+                return [
+                    'id' => $item->id,
+                    'kode_reservasi' => $item->kode_reservasi,
+                    'nama_pelanggan' => $item->nama_pelanggan,
+                    'layanan' => $item->layanan->nama_layanan ?? '-',
+                    'jenis' => $item->jenis_pengantaran === 'pickup_delivery' ? 'Antar Jemput' : 'Walk-in / Drop Off',
+                    'status_label' => $item->label_status_cucian,
+                    'icon_bg' => $iconBg,
+                    'is_new' => $isNew,
+                    'waktu' => $item->created_at ? $item->created_at->diffForHumans() : '-',
+                    'url' => route('admin.reservasi.index'),
+                ];
+            })
+            ->values()
+            ->all();
+
+        return [
+            'unread_count' => $unreadCount,
+            'items' => $items,
+        ];
     }
 }

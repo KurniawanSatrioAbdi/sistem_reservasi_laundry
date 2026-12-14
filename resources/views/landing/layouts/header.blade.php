@@ -56,7 +56,7 @@
                     </nav>
                     <!--=== Nav Button ===-->
                     <div class="theme-nav-button mt-20 d-block d-md-none">
-                        <a href="{{ route('home') }}#form-reservasi" class="theme-btn style-one">Pesan Sekarang<i class="far fa-arrow-right"></i></a>
+                        <a href="{{ route('pesan') }}" class="theme-btn style-one">Pesan Sekarang<i class="far fa-arrow-right"></i></a>
                     </div>
                     <!--===  Menu Bottom ===-->
                     <div class="theme-menu-bottom mt-50 d-block d-xl-none">
@@ -72,7 +72,7 @@
                 <!--=== Header Nav Right ===-->
                 <div class="nav-right-item">
                     <div class="nav-button d-none d-md-block">
-                        <a href="{{ route('home') }}#form-reservasi" class="theme-btn style-one">Pesan Sekarang<i class="far fa-arrow-right"></i></a>
+                        <a href="{{ route('pesan') }}" class="theme-btn style-one">Pesan Sekarang<i class="far fa-arrow-right"></i></a>
                     </div>
                     <div class="navbar-toggler">
                         <span></span>

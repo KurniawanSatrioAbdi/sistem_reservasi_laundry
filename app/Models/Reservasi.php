@@ -88,6 +88,30 @@ class Reservasi extends Model
     }
 
     /**
+     * Ekstrak kode reservasi (RSV-...) atau PIN dari hasil scan QR (URL maupun teks langsung).
+     */
+    public static function extractKodeFromScan(string $input): string
+    {
+        $clean = trim($input);
+
+        if (preg_match('/RSV-\d{8}-\d+/i', $clean, $matches)) {
+            return strtoupper($matches[0]);
+        }
+
+        if (filter_var($clean, FILTER_VALIDATE_URL)) {
+            $query = parse_url($clean, PHP_URL_QUERY);
+            if ($query) {
+                parse_str($query, $params);
+                if (!empty($params['kode'])) {
+                    return trim((string) $params['kode']);
+                }
+            }
+        }
+
+        return $clean;
+    }
+
+    /**
      * Relasi ke paket layanan laundry.
      */
     public function layanan(): BelongsTo
@@ -139,7 +163,7 @@ class Reservasi extends Model
     }
 
     /**
-     * URL WhatsApp berisi rincian tagihan & status cucian pelanggan.
+     * URL WhatsApp berisi rincian tagihan, link pembayaran/tiket, & status cucian pelanggan.
      */
     public function getWhatsappUrlAttribute(): string
     {
@@ -148,6 +172,7 @@ class Reservasi extends Model
         $berat = $this->berat_aktual !== null ? number_format((float) $this->berat_aktual, 2, ',', '.') . ' ' . $satuan : 'Belum ditimbang';
         $total = 'Rp ' . number_format((int) $this->total_biaya, 0, ',', '.');
         $pembayaran = $this->status_pembayaran === 'lunas' ? 'Lunas' : 'Belum Bayar';
+        $linkTiket = route('reservations.detail', $this->kode_reservasi);
 
         $pesan = "Halo *{$this->nama_pelanggan}*,\n"
             . "Berikut update reservasi laundry Anda di *Kurnia Laundry*:\n\n"
@@ -156,7 +181,13 @@ class Reservasi extends Model
             . "• Berat/Jumlah: {$berat}\n"
             . "• Total Tagihan: *{$total}*\n"
             . "• Status Cucian: *{$this->label_status_cucian}*\n"
-            . "• Status Pembayaran: *{$pembayaran}*\n\n"
+            . "• Status Pembayaran: *{$pembayaran}*\n";
+
+        if ($this->status_pembayaran === 'lunas' && $this->kode_pengambilan) {
+            $pesan .= "• PIN Pengambilan: *{$this->kode_pengambilan}*\n";
+        }
+
+        $pesan .= "\nCek tagihan, bayar online, & tiket QR:\n{$linkTiket}\n\n"
             . "Terima kasih telah mempercayakan cucian Anda kepada kami.";
 
         return 'https://wa.me/' . $this->whatsapp_number . '?text=' . urlencode($pesan);
