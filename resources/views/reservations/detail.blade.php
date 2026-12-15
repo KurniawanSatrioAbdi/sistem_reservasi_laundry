@@ -137,8 +137,7 @@
                                 Pesanan Anda telah tercatat. Klik tombol WhatsApp di bawah untuk mengonfirmasi penjemputan/pengantaran. Setelah cucian ditimbang oleh admin, tombol pembayaran akan muncul otomatis di halaman ini.
                             </p>
                             @php
-                                // Ganti dengan nomor WhatsApp Admin Kurnia Laundry (diawali 62)
-                                $noAdmin = '6281234567890';
+                                $noAdmin = \App\Models\Pengaturan::getNilai('no_wa_admin', '6281234567890');
                                 $pesanWa = urlencode("Halo Admin Kurnia Laundry, saya baru saja membuat reservasi:\n\n"
                                     . "Kode: *{$reservasi->kode_reservasi}*\n"
                                     . "Nama: {$reservasi->nama_pelanggan}\n"

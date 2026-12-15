@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Http\Controllers\AdminController;
+use App\Models\Reservasi;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -26,9 +27,12 @@ class AppServiceProvider extends ServiceProvider
             app()->setLocale($locale);
 
             $notif = AdminController::buildNotificationsPayload();
+            $inboxCount = Reservasi::where('status_cucian', 'menunggu_konfirmasi')->count();
+
             $view->with([
                 'notifItems' => $notif['items'],
                 'notifUnreadCount' => $notif['unread_count'],
+                'inboxCount' => $inboxCount,
                 'activeLocale' => $locale,
             ]);
         });

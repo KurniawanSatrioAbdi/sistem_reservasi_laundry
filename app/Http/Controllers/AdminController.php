@@ -3,12 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\Layanan;
+use App\Models\Pengaturan;
 use App\Models\Reservasi;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AdminController extends Controller
@@ -503,5 +506,115 @@ class AdminController extends Controller
             'unread_count' => $unreadCount,
             'items' => $items,
         ];
+    }
+
+    /**
+     * Halaman Inbox: Pesanan menunggu konfirmasi dan catatan pelanggan.
+     */
+    public function inbox(): View
+    {
+        $pesans = Reservasi::with('layanan')
+            ->where(function ($query) {
+                $query->where('status_cucian', 'menunggu_konfirmasi')
+                    ->orWhereNotNull('catatan');
+            })
+            ->latest()
+            ->get();
+
+        return view('admin.inbox', compact('pesans'));
+    }
+
+    /**
+     * Halaman Profil Akun Admin yang sedang login.
+     */
+    public function profile(): View
+    {
+        $user = Auth::user();
+
+        return view('admin.profile', compact('user'));
+    }
+
+    /**
+     * Simpan pembaruan data profil admin.
+     */
+    public function profileUpdate(Request $request): RedirectResponse
+    {
+        $user = Auth::user();
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'username' => ['required', 'string', 'max:100', Rule::unique('users', 'username')->ignore($user->id)],
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'no_hp' => ['nullable', 'string', 'max:25'],
+        ]);
+
+        $user->update($validated);
+
+        return redirect()
+            ->route('admin.profile')
+            ->with('success', 'Profil akun berhasil diperbarui.');
+    }
+
+    /**
+     * Halaman Pengaturan Outlet & Keamanan Password.
+     */
+    public function settings(): View
+    {
+        $pengaturan = [
+            'nama_outlet' => Pengaturan::getNilai('nama_outlet', 'Kurnia Laundry'),
+            'no_wa_admin' => Pengaturan::getNilai('no_wa_admin', '6281234567890'),
+            'jam_operasional' => Pengaturan::getNilai('jam_operasional', 'Senin - Minggu: 07:00 - 21:00 WIB'),
+            'alamat_outlet' => Pengaturan::getNilai('alamat_outlet', ''),
+        ];
+
+        return view('admin.settings', compact('pengaturan'));
+    }
+
+    /**
+     * Simpan pengaturan outlet.
+     */
+    public function settingsUpdate(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'nama_outlet' => ['required', 'string', 'max:150'],
+            'no_wa_admin' => ['required', 'string', 'max:25'],
+            'jam_operasional' => ['required', 'string', 'max:150'],
+            'alamat_outlet' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        foreach ($validated as $kunci => $nilai) {
+            Pengaturan::setNilai($kunci, $nilai);
+        }
+
+        return redirect()
+            ->route('admin.settings')
+            ->with('success', 'Pengaturan outlet berhasil disimpan.');
+    }
+
+    /**
+     * Perbarui password akun admin yang sedang login.
+     */
+    public function passwordUpdate(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'current_password' => ['required', 'string'],
+            'password' => ['required', 'string', 'min:5', 'confirmed'],
+        ], [
+            'current_password.required' => 'Password saat ini wajib diisi.',
+            'password.required' => 'Password baru wajib diisi.',
+            'password.min' => 'Password baru minimal 5 karakter.',
+            'password.confirmed' => 'Konfirmasi password baru tidak cocok.',
+        ]);
+
+        $user = Auth::user();
+        if (!Hash::check($request->current_password, $user->password)) {
+            return back()->withErrors(['current_password' => 'Password saat ini tidak sesuai.']);
+        }
+
+        $user->update(['password' => $request->password]);
+
+        return redirect()
+            ->route('admin.settings')
+            ->with('success', 'Password akun berhasil diubah.');
     }
 }

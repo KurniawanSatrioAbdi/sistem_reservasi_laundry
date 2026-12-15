@@ -32,11 +32,11 @@
         <div class="col-12">
             <div class="card">
                 <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h4 class="card-title mb-0">Daftar Transaksi Lunas (Total: Rp {{ number_format($totalPendapatan, 0, ',', '.') }})</h4>
-                        <form method="GET" action="{{ route('admin.laporan.index') }}" class="form-inline">
-                            <input type="date" name="tanggal_awal" class="form-control form-control-sm mr-2" value="{{ $tanggalAwal }}" required>
-                            <input type="date" name="tanggal_akhir" class="form-control form-control-sm mr-2" value="{{ $tanggalAkhir }}" required>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                        <h4 class="card-title mb-2 mb-md-0">Daftar Transaksi Lunas (Total: Rp {{ number_format($totalPendapatan, 0, ',', '.') }})</h4>
+                        <form method="GET" action="{{ route('admin.laporan.index') }}" class="form-inline flex-wrap">
+                            <input type="date" name="tanggal_awal" class="form-control form-control-sm mr-2 mb-1 mb-sm-0" value="{{ $tanggalAwal }}" required>
+                            <input type="date" name="tanggal_akhir" class="form-control form-control-sm mr-2 mb-1 mb-sm-0" value="{{ $tanggalAkhir }}" required>
                             <button type="submit" class="btn btn-primary btn-sm waves-effect waves-light">Filter</button>
                         </form>
                     </div>

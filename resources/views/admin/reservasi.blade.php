@@ -63,8 +63,8 @@
         <div class="col-12">
             <div class="card">
                 <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h4 class="card-title mb-0">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                        <h4 class="card-title mb-2 mb-md-0">
                             Daftar Reservasi
                             @if (!empty($search))
                                 <small class="text-muted ml-2">
@@ -72,7 +72,7 @@
                                 </small>
                             @endif
                         </h4>
-                        <div class="d-flex align-items-center">
+                        <div class="d-flex flex-wrap align-items-center">
                             <form method="GET" action="{{ route('admin.reservasi.index') }}" class="mr-2">
                                 @if (!empty($search))
                                     <input type="hidden" name="q" value="{{ $search }}">

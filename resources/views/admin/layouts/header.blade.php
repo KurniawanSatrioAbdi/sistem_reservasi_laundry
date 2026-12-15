@@ -247,26 +247,22 @@
                             </button>
                             <div class="dropdown-menu dropdown-menu-right">
                                 <a class="dropdown-item d-flex align-items-center justify-content-between"
-                                    href="javascript:void(0)">
+                                    href="{{ route('admin.inbox') }}">
                                     <span>Inbox</span>
                                     <span>
-                                        <span class="badge badge-pill badge-info">3</span>
+                                        <span class="badge badge-pill badge-info">{{ $inboxCount ?? 0 }}</span>
                                     </span>
                                 </a>
                                 <a class="dropdown-item d-flex align-items-center justify-content-between"
-                                    href="javascript:void(0)">
+                                    href="{{ route('admin.profile') }}">
                                     <span>Profile</span>
                                     <span>
-                                        <span class="badge badge-pill badge-warning">1</span>
+                                        <span class="badge badge-pill badge-warning text-uppercase">{{ Auth::user()->role ?? 'ADMIN' }}</span>
                                     </span>
                                 </a>
                                 <a class="dropdown-item d-flex align-items-center justify-content-between"
-                                    href="javascript:void(0)">
+                                    href="{{ route('admin.settings') }}">
                                     Settings
-                                </a>
-                                <a class="dropdown-item d-flex align-items-center justify-content-between"
-                                    href="javascript:void(0)">
-                                    <span>Lock Account</span>
                                 </a>
                                 <form action="{{ route('logout') }}" method="POST" class="m-0">
                                     @csrf

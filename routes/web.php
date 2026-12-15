@@ -89,6 +89,14 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     // Laporan Transaksi
     Route::get('/laporan', [AdminController::class, 'laporanIndex'])->name('laporan.index');
 
+    // Inbox, Profile, & Settings
+    Route::get('/inbox', [AdminController::class, 'inbox'])->name('inbox');
+    Route::get('/profile', [AdminController::class, 'profile'])->name('profile');
+    Route::put('/profile', [AdminController::class, 'profileUpdate'])->name('profile.update');
+    Route::get('/settings', [AdminController::class, 'settings'])->name('settings');
+    Route::put('/settings', [AdminController::class, 'settingsUpdate'])->name('settings.update');
+    Route::put('/settings/password', [AdminController::class, 'passwordUpdate'])->name('settings.password');
+
     // Notifikasi Real-time & Bahasa Header
     Route::get('/notifications', [AdminController::class, 'notifications'])->name('notifications');
     Route::post('/notifications/read', [AdminController::class, 'notificationsRead'])->name('notifications.read');

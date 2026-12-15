@@ -44,7 +44,7 @@
                         </div>
                         <div class="content">
                             <h5>Jam Operasional</h5>
-                            <p>Senin - Minggu: 07:00 - 21:00 WIB</p>
+                            <p>{{ \App\Models\Pengaturan::getNilai('jam_operasional', 'Senin - Minggu: 07:00 - 21:00 WIB') }}</p>
                         </div>
                     </div>
                 </div>
