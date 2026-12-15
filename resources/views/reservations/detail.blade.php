@@ -1,6 +1,8 @@
 @extends('landing.layouts.app')
 
 @section('content')
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+<style>.swal2-container { z-index: 100000 !important; }</style>
 <section class="pt-150 pb-120" style="background: #f8f9fa;">
     <div class="container">
         <div class="row justify-content-center">
@@ -15,7 +17,9 @@
                         </div>
                         <div class="mt-2 mt-md-0">
                             @if ($reservasi->status_cucian === 'diantar_diambil')
-                                <span class="badge bg-secondary px-3 py-2 fs-6">SUDAH DIAMBIL</span>
+                                <span class="badge bg-success px-3 py-2 fs-6">
+                                    {{ $reservasi->jenis_pengantaran === 'pickup_delivery' ? 'TERVERIFIKASI: SUDAH DIANTAR' : 'TERVERIFIKASI: SUDAH DIAMBIL' }}
+                                </span>
                             @elseif ($reservasi->status_pembayaran === 'lunas')
                                 <span class="badge bg-success px-3 py-2 fs-6">PEMBAYARAN LUNAS</span>
                             @elseif ($reservasi->total_biaya > 0)
@@ -63,6 +67,14 @@
                             <td class="fw-semibold">: {{ $reservasi->tanggal_jemput->translatedFormat('d F Y') }} ({{ $reservasi->jam_jemput }} WIB)</td>
                         </tr>
                         <tr>
+                            <td class="text-muted">Status Cucian</td>
+                            <td class="fw-semibold">: {{ $reservasi->label_status_cucian }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Verifikasi Serah Terima</td>
+                            <td class="fw-semibold">: {{ $reservasi->label_verifikasi_serah_terima }}</td>
+                        </tr>
+                        <tr>
                             <td class="text-muted">Alamat</td>
                             <td>: {{ $reservasi->alamat }}</td>
                         </tr>
@@ -101,13 +113,34 @@
 
                     <!-- Kotak Aksi Dinamis -->
                     <div class="p-4 rounded" style="background: #f7f9fc; border: 1px dashed #cbd5e1;">
-                        @if ($reservasi->status_pembayaran === 'lunas')
+                        @if ($reservasi->status_cucian === 'diantar_diambil')
+                            <!-- TAHAP 4: SUDAH DIANTAR / DIAMBIL (TERVERIFIKASI) -->
+                            <div class="text-center py-2">
+                                <h5 class="text-success mb-1">
+                                    <i class="fas fa-check-double me-1"></i>
+                                    {{ $reservasi->jenis_pengantaran === 'pickup_delivery' ? 'Cucian Sudah Diantar Kurir!' : 'Cucian Sudah Diambil!' }}
+                                </h5>
+                                <p class="text-muted mb-3">
+                                    Pesanan telah diverifikasi selesai diserahkan pada
+                                    <strong>{{ ($reservasi->waktu_diambil ?? $reservasi->updated_at)?->translatedFormat('d M Y, H:i') }} WIB</strong>.<br>
+                                    Status pembayaran: <strong>{{ $reservasi->status_pembayaran === 'lunas' ? 'Lunas' : 'Belum Bayar' }}</strong>
+                                    (Rp {{ number_format($reservasi->total_biaya, 0, ',', '.') }}).
+                                </p>
+                                <div>
+                                    <a href="{{ route('cek.status', ['kode' => $reservasi->kode_reservasi]) }}" class="theme-btn style-one">
+                                        LIHAT RIWAYAT STATUS <i class="far fa-arrow-right"></i>
+                                    </a>
+                                </div>
+                            </div>
+
+                        @elseif ($reservasi->status_pembayaran === 'lunas')
                             <!-- TAHAP 3: SUDAH LUNAS -->
                             <div class="text-center py-2">
                                 <h5 class="text-success mb-1"><i class="fas fa-check-circle me-1"></i> Pembayaran Lunas!</h5>
                                 <p class="text-muted mb-3">
                                     Total dibayar: <strong>Rp {{ number_format($reservasi->total_biaya, 0, ',', '.') }}</strong>.<br>
-                                    Tunjukkan <strong>QR Code / PIN ({{ $reservasi->kode_pengambilan }})</strong> di atas kepada petugas saat mengambil cucian.
+                                    Tunjukkan <strong>QR Code / PIN ({{ $reservasi->kode_pengambilan }})</strong> di atas kepada
+                                    {{ $reservasi->jenis_pengantaran === 'pickup_delivery' ? 'kurir saat pengantaran' : 'petugas outlet saat mengambil cucian' }}.
                                 </p>
 
                                 <div>
@@ -164,8 +197,27 @@
 </section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    if (typeof Swal === 'undefined') {
+        document.write('<script src="{{ asset('js/sweetalert2.all.min.js') }}"><\/script>');
+    }
+</script>
 <script>
     (function () {
+        @if ($reservasi->status_cucian === 'diantar_diambil')
+            window.addEventListener('load', function () {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'success',
+                        title: @json($reservasi->jenis_pengantaran === 'pickup_delivery' ? 'Terverifikasi: Sudah Diantar Kurir' : 'Terverifikasi: Sudah Diambil Pelanggan'),
+                        text: @json('Pesanan ' . $reservasi->kode_reservasi . ' telah diverifikasi selesai pada ' . (($reservasi->waktu_diambil ?? $reservasi->updated_at)?->translatedFormat('d M Y, H:i') ?? '-') . ' WIB.'),
+                        confirmButtonText: 'OK',
+                        confirmButtonColor: '#28a745'
+                    });
+                }
+            });
+        @endif
         var qrBox = document.getElementById("qrcode-reservasi");
         if (qrBox && typeof QRCode !== "undefined") {
             new QRCode(qrBox, {
@@ -227,24 +279,72 @@
                                     "X-CSRF-TOKEN": "{{ csrf_token() }}"
                                 },
                                 body: JSON.stringify({ order_id: result.order_id })
-                            }).then(() => window.location.reload());
+                            }).then(function () {
+                                if (typeof Swal !== 'undefined') {
+                                    Swal.fire({
+                                        icon: 'success',
+                                        title: 'Pembayaran Berhasil!',
+                                        text: 'Pembayaran Anda telah terverifikasi Lunas.',
+                                        confirmButtonText: 'OK',
+                                        confirmButtonColor: '#28a745'
+                                    }).then(function () {
+                                        window.location.reload();
+                                    });
+                                } else {
+                                    window.location.reload();
+                                }
+                            });
                         },
                         onPending: function () {
-                            alert("Menunggu penyelesaian pembayaran Anda.");
-                            window.location.reload();
+                            if (typeof Swal !== 'undefined') {
+                                Swal.fire({
+                                    icon: 'info',
+                                    title: 'Menunggu Pembayaran',
+                                    text: 'Menunggu penyelesaian pembayaran Anda.'
+                                }).then(function () {
+                                    window.location.reload();
+                                });
+                            } else {
+                                alert("Menunggu penyelesaian pembayaran Anda.");
+                                window.location.reload();
+                            }
                         },
                         onError: function () {
-                            alert("Pembayaran gagal, silakan coba lagi.");
+                            if (typeof Swal !== 'undefined') {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Pembayaran Gagal',
+                                    text: 'Pembayaran gagal, silakan coba lagi.'
+                                });
+                            } else {
+                                alert("Pembayaran gagal, silakan coba lagi.");
+                            }
                         }
                     });
                 } else {
-                    alert(data.error || "Gagal membuat transaksi.");
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Transaksi Gagal',
+                            text: data.error || 'Gagal membuat transaksi.'
+                        });
+                    } else {
+                        alert(data.error || "Gagal membuat transaksi.");
+                    }
                 }
             })
             .catch(() => {
                 btn.disabled = false;
                 btn.innerHTML = 'BAYAR SEKARANG <i class="far fa-credit-card ms-1"></i>';
-                alert("Terjadi kesalahan koneksi.");
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Kesalahan Koneksi',
+                        text: 'Terjadi kesalahan koneksi.'
+                    });
+                } else {
+                    alert("Terjadi kesalahan koneksi.");
+                }
             });
         });
     </script>

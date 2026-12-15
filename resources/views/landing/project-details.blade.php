@@ -116,7 +116,7 @@
                             <div class="col-md-6">
                                 <!--=== Bizzen Image ===-->
                                 <div class="bizzen-image mb-30" data-aos="fade-up" data-aos-duration="2600">
-                                    <img src="{{ asset('landing/images/innerpage/project/project-single2.jpg') }}" alt="Hasil Packing Rapi Kurnia Laundry">
+                                    <img src="{{ asset('landing/images/innerpage/project/project-single3.jpg') }}" alt="Hasil Packing Rapi Kurnia Laundry">
                                 </div>
                             </div>
                         </div>
@@ -148,7 +148,7 @@
                     <div class="col-lg-4">
                         <div class="post-navigation-item next-item">
                             <div class="thumbnail">
-                                <img src="{{ asset('landing/images/innerpage/project/prev.jpg') }}" alt="Selanjutnya">
+                                <img src="{{ asset('landing/images/innerpage/project/next.jpg') }}" alt="Selanjutnya">
                             </div>
                             <div class="content">
                                 <h4><a href="{{ url('/project-details') }}">Selanjutnya</a></h4>

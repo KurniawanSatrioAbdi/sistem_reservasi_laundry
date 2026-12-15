@@ -3,6 +3,8 @@
 @section('title', 'Cek Status Cucian - Kurnia Laundry')
 
 @section('content')
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <style>.swal2-container { z-index: 100000 !important; }</style>
     <!--======  Start Page Hero Section  ======-->
     <section class="page-hero bg_cover p-r z-1" style="background-image: url(/landing/images/innerpage/bg/page-bg.jpg);">
         <div class="container">
@@ -74,12 +76,13 @@
 
                     @if ($reservasi)
                         @php
+                            $isDelivery = $reservasi->jenis_pengantaran === 'pickup_delivery';
                             $tahapan = [
                                 'menunggu_konfirmasi' => ['label' => 'Menunggu Konfirmasi', 'icon' => 'fa-clock'],
-                                'dijemput' => ['label' => 'Dijemput Kurir', 'icon' => 'fa-truck'],
+                                'dijemput' => ['label' => $isDelivery ? 'Dijemput Kurir' : 'Diterima di Outlet', 'icon' => $isDelivery ? 'fa-truck' : 'fa-store'],
                                 'dicuci' => ['label' => 'Sedang Dicuci', 'icon' => 'fa-tint'],
-                                'selesai' => ['label' => 'Selesai (Siap Antar/Ambil)', 'icon' => 'fa-check-circle'],
-                                'diantar_diambil' => ['label' => 'Sudah Diantar/Diambil', 'icon' => 'fa-box-open'],
+                                'selesai' => ['label' => $isDelivery ? 'Selesai (Siap Diantar)' : 'Selesai (Siap Diambil)', 'icon' => 'fa-check-circle'],
+                                'diantar_diambil' => ['label' => $isDelivery ? 'Sudah Diantar Kurir' : 'Sudah Diambil Pelanggan', 'icon' => $isDelivery ? 'fa-home' : 'fa-box-open'],
                             ];
                             $urutanKeys = array_keys($tahapan);
                             $currentIndex = array_search($reservasi->status_cucian, $urutanKeys, true);
@@ -106,8 +109,8 @@
                                         $isPassed = $currentIndex !== false && $stepIndex <= $currentIndex;
                                         $isCurrent = $currentIndex !== false && $stepIndex === $currentIndex;
                                     @endphp
-                                    <div class="col">
-                                        <div class="p-2 rounded {{ $isCurrent ? 'bg-primary text-white' : ($isPassed ? 'bg-success text-white' : 'bg-light text-muted') }}">
+                                    <div class="col-6 col-sm-4 col-md">
+                                        <div class="p-2 rounded h-100 {{ $isCurrent ? 'bg-primary text-white' : ($isPassed ? 'bg-success text-white' : 'bg-light text-muted') }}">
                                             <i class="fas {{ $info['icon'] }} mb-1 d-block"></i>
                                             <small class="d-block fw-semibold" style="font-size: 12px;">{{ $info['label'] }}</small>
                                         </div>
@@ -165,6 +168,27 @@
                                                 @endif
                                             </td>
                                         </tr>
+                                        <tr>
+                                            <th>Verifikasi Serah Terima</th>
+                                            <td>
+                                                @if ($reservasi->status_cucian === 'diantar_diambil')
+                                                    <span class="badge bg-success">
+                                                        <i class="fas fa-check-circle me-1"></i>
+                                                        {{ $isDelivery ? 'Sudah Diantar Kurir' : 'Sudah Diambil Pelanggan' }}
+                                                    </span>
+                                                    <small class="text-muted d-block mt-1">
+                                                        Terverifikasi pada {{ ($reservasi->waktu_diambil ?? $reservasi->updated_at)?->translatedFormat('d M Y, H:i') }} WIB
+                                                    </small>
+                                                @elseif ($reservasi->status_cucian === 'selesai')
+                                                    <span class="badge bg-warning text-dark">Menunggu Verifikasi {{ $isDelivery ? 'Pengantaran' : 'Pengambilan' }}</span>
+                                                    <small class="text-muted d-block mt-1">
+                                                        {{ $isDelivery ? 'Kurir akan segera mengantar ke alamat Anda.' : 'Silakan ambil di outlet dengan menunjukkan QR Code / PIN.' }}
+                                                    </small>
+                                                @else
+                                                    <span class="text-muted">Belum diverifikasi (cucian masih diproses)</span>
+                                                @endif
+                                            </td>
+                                        </tr>
                                         @if ($reservasi->catatan)
                                             <tr>
                                                 <th>Catatan</th>
@@ -211,6 +235,12 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        if (typeof Swal === 'undefined') {
+            document.write('<script src="{{ asset('js/sweetalert2.all.min.js') }}"><\/script>');
+        }
+    </script>
     <script>
         (function () {
             function extractKode(decoded) {
@@ -224,17 +254,64 @@
                 var input = document.getElementById('input-kode-cek');
                 var form = document.getElementById('form-cek-status');
                 if (input && form) {
-                    input.value = extractKode(decoded);
+                    var kode = extractKode(decoded);
+                    input.value = kode;
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'info',
+                            title: 'QR Terbaca',
+                            text: 'Memuat status pesanan ' + kode + '...',
+                            allowOutsideClick: false,
+                            showConfirmButton: false,
+                            didOpen: function () {
+                                Swal.showLoading();
+                            }
+                        });
+                    }
                     form.submit();
                 }
             }
 
             var errorBox = document.getElementById('qr-cek-error');
             function showQrError(msg) {
-                if (!errorBox) return;
-                errorBox.textContent = msg;
-                errorBox.classList.remove('d-none');
+                if (errorBox) {
+                    errorBox.textContent = msg;
+                    errorBox.classList.remove('d-none');
+                }
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Scan QR',
+                        text: msg,
+                        confirmButtonText: 'OK'
+                    });
+                }
             }
+
+            @if ($kode !== '' && !$reservasi)
+                window.addEventListener('load', function () {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Kode Tidak Ditemukan',
+                            text: 'Kode reservasi "' + @json($kode) + '" tidak ditemukan. Pastikan kode atau QR Code sudah benar.',
+                            confirmButtonText: 'OK'
+                        });
+                    }
+                });
+            @elseif ($reservasi && $reservasi->status_cucian === 'diantar_diambil')
+                window.addEventListener('load', function () {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'success',
+                            title: @json($reservasi->jenis_pengantaran === 'pickup_delivery' ? 'Terverifikasi: Sudah Diantar Kurir' : 'Terverifikasi: Sudah Diambil Pelanggan'),
+                            text: @json('Pesanan ' . $reservasi->kode_reservasi . ' telah diverifikasi selesai pada ' . (($reservasi->waktu_diambil ?? $reservasi->updated_at)?->translatedFormat('d M Y, H:i') ?? '-') . ' WIB.'),
+                            confirmButtonText: 'OK',
+                            confirmButtonColor: '#28a745'
+                        });
+                    }
+                });
+            @endif
 
             // Render QR Code hasil pencarian
             var qrResultBox = document.getElementById('qrcode-cek-status');

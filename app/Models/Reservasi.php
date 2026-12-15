@@ -120,18 +120,53 @@ class Reservasi extends Model
     }
 
     /**
-     * Label status cucian yang mudah dibaca di tampilan.
+     * Label jenis pengantaran yang mudah dibaca.
+     */
+    public function getLabelJenisPengantaranAttribute(): string
+    {
+        return $this->jenis_pengantaran === 'pickup_delivery'
+            ? 'Antar Jemput Kurir'
+            : 'Ambil Sendiri (Drop Off)';
+    }
+
+    /**
+     * Label status cucian yang spesifik sesuai jenis pengantaran (diantar vs diambil).
      */
     public function getLabelStatusCucianAttribute(): string
     {
+        $isDelivery = $this->jenis_pengantaran === 'pickup_delivery';
+
         return match ($this->status_cucian) {
             'menunggu_konfirmasi' => 'Menunggu Konfirmasi',
-            'dijemput' => 'Dijemput Kurir',
+            'dijemput' => $isDelivery ? 'Dijemput Kurir' : 'Diterima di Outlet',
             'dicuci' => 'Sedang Dicuci',
-            'selesai' => 'Selesai (Siap Antar/Ambil)',
-            'diantar_diambil' => 'Sudah Diantar/Diambil',
+            'selesai' => $isDelivery ? 'Selesai (Siap Diantar)' : 'Selesai (Siap Diambil)',
+            'diantar_diambil' => $isDelivery ? 'Sudah Diantar Kurir' : 'Sudah Diambil Pelanggan',
             default => ucfirst(str_replace('_', ' ', (string) $this->status_cucian)),
         };
+    }
+
+    /**
+     * Label verifikasi serah terima cucian pada tabel/tiket.
+     */
+    public function getLabelVerifikasiSerahTerimaAttribute(): string
+    {
+        if ($this->status_cucian === 'diantar_diambil') {
+            $waktu = ($this->waktu_diambil ?? $this->updated_at)?->format('d/m/Y H:i');
+            $aksi = $this->jenis_pengantaran === 'pickup_delivery'
+                ? 'Sudah Diantar Kurir'
+                : 'Sudah Diambil Pelanggan';
+
+            return $waktu ? "{$aksi} ({$waktu} WIB)" : $aksi;
+        }
+
+        if ($this->status_cucian === 'selesai') {
+            return $this->jenis_pengantaran === 'pickup_delivery'
+                ? 'Siap Diantar (Menunggu Verifikasi)'
+                : 'Siap Diambil (Menunggu Verifikasi)';
+        }
+
+        return 'Belum Diverifikasi';
     }
 
     /**

@@ -19,24 +19,68 @@
     </section><!--======  End Page Hero Section  ======-->
 
     <!--======  Start Team Details Section  ======-->
+    <style>
+        .bizzen-team-details-sec .member-info-list .bizzen-member-info-box {
+            height: 100%;
+            padding: 18px 20px;
+        }
+        @media screen and (max-width: 1199.98px) {
+            .bizzen-team-details-sec .member-info-list .bizzen-member-info-box {
+                height: auto;
+                margin-bottom: 20px;
+            }
+        }
+        .bizzen-team-details-sec .member-info-list .bizzen-member-info-box .icon {
+            margin-right: 15px;
+        }
+        .bizzen-team-details-sec .member-info-list .bizzen-member-info-box .content {
+            min-width: 0;
+            flex: 1;
+        }
+        .bizzen-team-details-sec .member-info-list .bizzen-member-info-box .content span {
+            display: block;
+            margin-bottom: 4px;
+        }
+        .bizzen-team-details-sec .member-info-list .bizzen-member-info-box .content h4 {
+            font-size: 16px;
+            line-height: 1.4;
+            margin-bottom: 0;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+        .bizzen-team-details-sec .team-switcher-btn {
+            min-width: 140px;
+            justify-content: center;
+        }
+    </style>
     <section class="bizzen-team-details-sec pt-120 pb-100">
         <div class="container">
+            <!--=== Team Member Switcher ===-->
+            <div class="d-flex flex-wrap justify-content-center gap-3 mb-5">
+                @foreach ($members as $slug => $item)
+                    <a href="{{ route('team.details', ['member' => $slug]) }}"
+                        class="theme-btn {{ $activeKey === $slug ? 'style-one' : 'style-two' }} team-switcher-btn">
+                        {{ $item['nama'] }}
+                    </a>
+                @endforeach
+            </div>
+
             <!--=== Team Details Wrapper ===-->
             <div class="team-details-wrapper">
                 <div class="row justify-content-center">
                     <div class="col-xl-5 col-lg-8">
                         <!--=== Member Image ===-->
                         <div class="member-image sticky-widget mb-40">
-                            <img src="{{ asset('landing/images/innerpage/team/team-single1.jpg') }}" alt="Kurniawan - Founder & Owner Kurnia Laundry">
+                            <img src="{{ asset($member['foto']) }}" alt="{{ $member['nama'] }} - {{ $member['posisi'] }}">
                         </div>
                     </div>
                     <div class="col-xl-7 col-lg-8">
                         <!--=== Member Info ===-->
                         <div class="member-info">
-                            <h4 class="title" data-aos="fade-up" data-aos-duration="1000">Halo, Saya Kurniawan</h4>
-                            <span class="position" data-aos="fade-up" data-aos-duration="1200">Founder &amp; Owner Kurnia Laundry</span>
+                            <h4 class="title" data-aos="fade-up" data-aos-duration="1000">Halo, Saya {{ $member['nama'] }}</h4>
+                            <span class="position" data-aos="fade-up" data-aos-duration="1200">{{ $member['posisi'] }}</span>
                             <p>
-                                Berawal dari keinginan menghadirkan layanan cuci pakaian yang bersih, rapi, dan tepat waktu, saya mendirikan Kurnia Laundry dengan mengutamakan standar higienis serta kemudahan reservasi online bagi seluruh pelanggan.
+                                {{ $member['ringkasan'] }}
                             </p>
                             <div class="member-info-list">
                                 <div class="row g-xl-0">
@@ -48,7 +92,7 @@
                                             </div>
                                             <div class="content">
                                                 <span>Pengalaman</span>
-                                                <h4>Lebih dari 5 Tahun</h4>
+                                                <h4>{{ $member['pengalaman'] }}</h4>
                                             </div>
                                         </div>
                                     </div>
@@ -60,7 +104,7 @@
                                             </div>
                                             <div class="content">
                                                 <span>Nomor Telepon</span>
-                                                <h4><a href="tel:+6281234567890">+62 812-3456-7890</a></h4>
+                                                <h4><a href="{{ $member['telepon_href'] }}">{{ $member['telepon'] }}</a></h4>
                                             </div>
                                         </div>
                                     </div>
@@ -72,7 +116,7 @@
                                             </div>
                                             <div class="content">
                                                 <span>Alamat Email</span>
-                                                <h4><a href="mailto:kurnialaundry@gmail.com">kurnialaundry@gmail.com</a></h4>
+                                                <h4><a href="mailto:{{ $member['email'] }}">{{ $member['email'] }}</a></h4>
                                             </div>
                                         </div>
                                     </div>
@@ -84,7 +128,7 @@
                                             </div>
                                             <div class="content">
                                                 <span>Lokasi</span>
-                                                <h4>Indonesia</h4>
+                                                <h4>{{ $member['lokasi'] }}</h4>
                                             </div>
                                         </div>
                                     </div>
@@ -100,49 +144,34 @@
                             <div class="bizzen-content-box" data-aos="fade-up" data-aos-duration="1600">
                                 <h3>Pengalaman &amp; Komitmen</h3>
                                 <p>
-                                    Mengelola operasional laundry harian membutuhkan ketelitian tinggi mulai dari penyortiran bahan, pemilihan deterjen yang aman, hingga pengawasan kualitas sebelum pakaian dikemas dan diantar kembali kepada pelanggan.
+                                    {{ $member['komitmen_1'] }}
                                 </p>
                                 <p>
-                                    Bersama tim Kurnia Laundry, saya terus mengembangkan sistem pelayanan berbasis digital agar pelanggan dapat memesan layanan antar-jemput dan memantau status cucian secara transparan.
+                                    {{ $member['komitmen_2'] }}
                                 </p>
                                 <ul class="check-list style-one mb-40">
-                                    <li><i class="far fa-check"></i>Menerapkan standar higienis 1 mesin untuk 1 pelanggan.</li>
-                                    <li><i class="far fa-check"></i>Pengawasan ketat pada setiap tahap pencucian dan setrika uap.</li>
-                                    <li><i class="far fa-check"></i>Pengembangan layanan reservasi online dan pelacakan status cucian.</li>
-                                    <li><i class="far fa-check"></i>Komitmen ketepatan waktu untuk layanan reguler maupun ekspres.</li>
+                                    @foreach ($member['poin'] as $poin)
+                                        <li><i class="far fa-check"></i>{{ $poin }}</li>
+                                    @endforeach
                                 </ul>
                             </div>
                             <!--=== Bizzen Content Box ===-->
                             <div class="bizzen-content-box" data-aos="fade-up" data-aos-duration="1800">
                                 <h3>Keahlian Utama</h3>
                                 <p>
-                                    Fokus utama kami adalah menjaga kualitas perawatan berbagai jenis kain sekaligus memastikan pelayanan pelanggan berjalan cepat dan ramah.
+                                    {{ $member['keahlian_deskripsi'] }}
                                 </p>
                                 <div class="bizzen-skill-list">
-                                    <div class="bizzen-skill-item mb-20">
-                                        <div class="progress-title">
-                                            <h6>Manajemen Operasional Laundry <span>95%</span></h6>
+                                    @foreach ($member['keahlian'] as $skill)
+                                        <div class="bizzen-skill-item mb-20">
+                                            <div class="progress-title">
+                                                <h6>{{ $skill['nama'] }} <span>{{ $skill['persen'] }}%</span></h6>
+                                            </div>
+                                            <div class="progress">
+                                                <div class="progress-bar" style="width: {{ $skill['persen'] }}%;"></div>
+                                            </div>
                                         </div>
-                                        <div class="progress">
-                                            <div class="progress-bar" style="width: 95%;"></div>
-                                        </div>
-                                    </div>
-                                    <div class="bizzen-skill-item mb-20">
-                                        <div class="progress-title">
-                                            <h6>Quality Control &amp; Perawatan Kain <span>90%</span></h6>
-                                        </div>
-                                        <div class="progress">
-                                            <div class="progress-bar" style="width: 90%;"></div>
-                                        </div>
-                                    </div>
-                                    <div class="bizzen-skill-item mb-20">
-                                        <div class="progress-title">
-                                            <h6>Layanan &amp; Kepuasan Pelanggan <span>95%</span></h6>
-                                        </div>
-                                        <div class="progress">
-                                            <div class="progress-bar" style="width: 95%;"></div>
-                                        </div>
-                                    </div>
+                                    @endforeach
                                 </div>
                             </div>
                         </div>

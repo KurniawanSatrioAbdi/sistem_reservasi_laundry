@@ -28,12 +28,17 @@
                     <div class="d-flex align-items-center min-vh-100">
                         <div class="w-100 d-block bg-white shadow-lg rounded my-5">
                             <div class="row">
-                                <div class="col-lg-5 d-none d-lg-block bg-login rounded-left"></div>
+                                <div class="col-lg-5 d-none d-lg-flex align-items-center justify-content-center rounded-left p-4" style="background: linear-gradient(160deg, #f4f8fc 0%, #e6f0fa 100%); border-right: 1px solid #eef2f7;">
+                                    <div class="text-center">
+                                        <img src="{{ asset('landing/images/home-three/logo/logo-main.png') }}" alt="Kurnia Laundry" class="img-fluid mb-3" style="max-width: 240px;">
+                                        <p class="text-muted font-size-13 mb-0">Panel Admin Sistem Reservasi Laundry</p>
+                                    </div>
+                                </div>
                                 <div class="col-lg-7">
                                     <div class="p-5">
                                         <div class="text-center mb-5">
-                                            <a href="{{ route('home') }}" class="text-dark font-size-22 font-family-secondary">
-                                                <i class="mdi mdi-album"></i> <b>KURNIA LAUNDRY</b>
+                                            <a href="{{ route('home') }}" class="d-inline-block">
+                                                <img src="{{ asset('landing/images/home-three/logo/logo-main.png') }}" alt="Kurnia Laundry" style="height: 44px; width: auto;">
                                             </a>
                                         </div>
                                         <h1 class="h5 mb-1">Selamat Datang!</h1>

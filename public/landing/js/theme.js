@@ -156,16 +156,22 @@
     }
     if ($('.project-slider').length) {
         $('.project-slider').slick({
-            dots: false,
-            arrows: false,
+            dots: true,
+            arrows: true,
             infinite: true,
-            speed: 800,
-            autoplay: false,
+            speed: 600,
+            autoplay: true,
+            autoplaySpeed: 3500,
+            pauseOnHover: true,
+            draggable: true,
+            swipe: true,
+            swipeToSlide: true,
+            touchMove: true,
             slidesToShow: 4,
-            variableWidth: true,
+            variableWidth: false,
             slidesToScroll: 1,
-            prevArrow: '<div class="prev"><i class="far fa-angle-left"></i></div>',
-            nextArrow: '<div class="next"><i class="far fa-angle-right"></i></div>',
+            prevArrow: '<button type="button" class="slick-arrow prev" aria-label="Sebelumnya"><i class="far fa-angle-left"></i></button>',
+            nextArrow: '<button type="button" class="slick-arrow next" aria-label="Berikutnya"><i class="far fa-angle-right"></i></button>',
             responsive: [
                 {
                     breakpoint: 1200,
@@ -173,11 +179,16 @@
                         slidesToShow: 3,
                     }
                 },
-				{
+                {
+                    breakpoint: 991,
+                    settings: {
+                        slidesToShow: 2,
+                    }
+                },
+                {
                     breakpoint: 767,
                     settings: {
                         slidesToShow: 1,
-                        variableWidth: false,
                     }
                 }
             ]
@@ -350,6 +361,7 @@
             "use strict";
             $(function () {
                 let cards = gsap.utils.toArray(".bizzen-project-list .bizzen-project-item");
+                if (!cards.length) return;
                 let stickDistance = 380; 
                 let lastCardST = ScrollTrigger.create({
                     trigger: cards[cards.length - 1],

@@ -221,7 +221,11 @@ class ReservationController extends Controller
 
         if ($reservasi->status_cucian === 'diantar_diambil') {
             $waktu = $reservasi->waktu_diambil?->format('d/m/Y H:i') ?? '-';
-            return back()->with('error', "Pesanan {$reservasi->kode_reservasi} sudah diambil sebelumnya pada {$waktu} WIB.");
+            $aksiLabel = $reservasi->jenis_pengantaran === 'pickup_delivery'
+                ? 'sudah diantar ke pelanggan'
+                : 'sudah diambil pelanggan';
+
+            return back()->with('error', "Pesanan {$reservasi->kode_reservasi} {$aksiLabel} sebelumnya pada {$waktu} WIB.");
         }
 
         $reservasi->update([
@@ -229,9 +233,13 @@ class ReservationController extends Controller
             'waktu_diambil' => now(),
         ]);
 
+        $statusLabel = $reservasi->jenis_pengantaran === 'pickup_delivery'
+            ? 'SUDAH DIANTAR KURIR'
+            : 'SUDAH DIAMBIL PELANGGAN';
+
         return back()->with(
             'sukses',
-            "Validasi berhasil! Pesanan {$reservasi->kode_reservasi} atas nama {$reservasi->nama_pelanggan} telah diserahkan."
+            "Verifikasi berhasil! Pesanan {$reservasi->kode_reservasi} atas nama {$reservasi->nama_pelanggan} telah dikonfirmasi {$statusLabel}."
         );
     }
 }

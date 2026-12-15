@@ -240,7 +240,7 @@
                         <div class="dropdown d-inline-block ml-2">
                             <button type="button" class="btn header-item waves-effect"
                                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                <img class="rounded-circle header-profile-user" src="{{ asset('admin_assets/images/users/avatar-2.jpg') }}"
+                                <img class="rounded-circle header-profile-user" src="{{ asset('images/admin/avatar-laundry.jpg') }}"
                                     alt="Header Avatar">
                                 <span class="d-none d-sm-inline-block ml-1">{{ Auth::user()->name ?? 'Admin' }}</span>
                                 <i class="mdi mdi-chevron-down d-none d-sm-inline-block"></i>

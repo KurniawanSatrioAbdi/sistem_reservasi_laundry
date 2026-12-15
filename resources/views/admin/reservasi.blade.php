@@ -8,6 +8,7 @@
     <link href="{{ asset('admin_assets/plugins/datatables/responsive.bootstrap4.css') }}" rel="stylesheet" type="text/css" />
     <link href="{{ asset('admin_assets/plugins/datatables/buttons.bootstrap4.css') }}" rel="stylesheet" type="text/css" />
     <link href="{{ asset('admin_assets/plugins/datatables/select.bootstrap4.css') }}" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 @endpush
 
 @section('content')
@@ -27,24 +28,6 @@
         </div>
     </div>
     <!-- end page title -->
-
-    @if (session('success') || session('sukses'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            {{ session('success') ?? session('sukses') }}
-            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                <span aria-hidden="true">&times;</span>
-            </button>
-        </div>
-    @endif
-
-    @if (session('error'))
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            {{ session('error') }}
-            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                <span aria-hidden="true">&times;</span>
-            </button>
-        </div>
-    @endif
 
     @if ($errors->any())
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
@@ -114,7 +97,10 @@
                                     <td>{{ $index + 1 }}</td>
                                     <td>{{ $item->kode_reservasi }}</td>
                                     <td>{{ $item->nama_pelanggan }}</td>
-                                    <td>{{ $item->layanan->nama_layanan ?? '-' }}</td>
+                                    <td>
+                                        {{ $item->layanan->nama_layanan ?? '-' }}
+                                        <br><small class="text-muted">{{ $item->jenis_pengantaran === 'pickup_delivery' ? 'Antar Jemput Kurir' : 'Ambil Sendiri (Drop Off)' }}</small>
+                                    </td>
                                     <td>{{ $item->tanggal_jemput?->format('d/m/Y') }} ({{ $item->jam_jemput }})</td>
                                     <td>
                                         Rp {{ number_format($item->total_biaya, 0, ',', '.') }}
@@ -124,7 +110,14 @@
                                             <span class="badge badge-soft-danger">Belum Bayar</span>
                                         @endif
                                     </td>
-                                    <td><span class="badge {{ $item->badge_status_cucian }}">{{ $item->label_status_cucian }}</span></td>
+                                    <td>
+                                        <span class="badge {{ $item->badge_status_cucian }}">{{ $item->label_status_cucian }}</span>
+                                        @if ($item->status_cucian === 'diantar_diambil')
+                                            <br><small class="text-success"><i class="mdi mdi-check-decagram"></i> Terverifikasi {{ ($item->waktu_diambil ?? $item->updated_at)?->format('d/m/Y H:i') }} WIB</small>
+                                        @elseif ($item->status_cucian === 'selesai')
+                                            <br><small class="text-muted">Menunggu verifikasi {{ $item->jenis_pengantaran === 'pickup_delivery' ? 'antar' : 'ambil' }}</small>
+                                        @endif
+                                    </td>
                                     <td>
                                         <a href="javascript:void(0);"
                                             class="btn btn-warning btn-sm"
@@ -143,10 +136,25 @@
                                             data-status-pembayaran="{{ $item->status_pembayaran }}"
                                             data-metode-pembayaran="{{ $item->metode_pembayaran }}"
                                             data-pin="{{ $item->kode_pengambilan }}"
-                                            data-waktu-diambil="{{ $item->waktu_diambil ? $item->waktu_diambil->format('d/m/Y H:i') : '-' }}"
+                                            data-jenis="{{ $item->label_jenis_pengantaran }}"
+                                            data-waktu-diambil="{{ $item->status_cucian === 'diantar_diambil' ? ($item->label_status_cucian . ' (' . ($item->waktu_diambil ?? $item->updated_at)?->format('d/m/Y H:i') . ' WIB)') : 'Belum diverifikasi' }}"
                                             data-catatan="{{ $item->catatan }}">
                                             <i class="mdi mdi-pencil"></i>
                                         </a>
+                                        @if ($item->status_pembayaran === 'lunas' && $item->status_cucian !== 'diantar_diambil')
+                                            <form action="{{ route('admin.reservations.pickup') }}" method="POST" class="d-inline form-quick-verify">
+                                                @csrf
+                                                <input type="hidden" name="kode" value="{{ $item->kode_reservasi }}">
+                                                <button type="button"
+                                                    class="btn btn-primary btn-sm btn-quick-verify"
+                                                    data-kode="{{ $item->kode_reservasi }}"
+                                                    data-pelanggan="{{ $item->nama_pelanggan }}"
+                                                    data-aksi="{{ $item->jenis_pengantaran === 'pickup_delivery' ? 'sudah diantar oleh kurir' : 'sudah diambil pelanggan' }}"
+                                                    title="{{ $item->jenis_pengantaran === 'pickup_delivery' ? 'Verifikasi Sudah Diantar' : 'Verifikasi Sudah Diambil' }}">
+                                                    <i class="mdi mdi-check-decagram"></i>
+                                                </button>
+                                            </form>
+                                        @endif
                                         <a href="{{ route('reservations.detail', $item->kode_reservasi) }}" target="_blank" rel="noopener noreferrer" class="btn btn-info btn-sm" title="Tiket &amp; Tagihan">
                                             <i class="mdi mdi-ticket-confirmation"></i>
                                         </a>
@@ -293,8 +301,8 @@
                     </div>
                     <div class="modal-body">
                         <p class="mb-1"><strong id="upd_kode"></strong> - <span id="upd_pelanggan"></span></p>
-                        <p class="text-muted mb-1"><span id="upd_layanan"></span> | <span id="upd_alamat"></span></p>
-                        <p class="text-muted mb-3">PIN Pengambilan: <strong id="upd_pin">-</strong> | Diambil: <span id="upd_waktu_diambil">-</span></p>
+                        <p class="text-muted mb-1"><span id="upd_layanan"></span> (<span id="upd_jenis">-</span>) | <span id="upd_alamat"></span></p>
+                        <p class="text-muted mb-3">PIN: <strong id="upd_pin">-</strong> | Verifikasi Serah Terima: <span id="upd_waktu_diambil">-</span></p>
 
                         <div class="form-group">
                             <label>Berat Aktual (<span id="upd_satuan">Kg</span>)</label>
@@ -357,7 +365,7 @@
                 <form id="formVerifikasiPickup" action="{{ route('admin.reservations.pickup') }}" method="POST">
                     @csrf
                     <div class="modal-header">
-                        <h5 class="modal-title" id="modalVerifikasiPickupLabel">Verifikasi Pengambilan Cucian (PIN / QR)</h5>
+                        <h5 class="modal-title" id="modalVerifikasiPickupLabel">Verifikasi Serah Terima (Diantar / Diambil)</h5>
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                             <span aria-hidden="true">&times;</span>
                         </button>
@@ -373,10 +381,17 @@
                                     </button>
                                 </div>
                             </div>
-                            <small class="text-muted">Bisa scan QR Code lewat kamera/scanner USB, atau ketik PIN pengambilan dari tiket pelanggan (harus berstatus Lunas).</small>
+                            <small class="text-muted d-block">Scan QR Code/PIN untuk memverifikasi cucian <strong>Sudah Diantar Kurir</strong> atau <strong>Sudah Diambil Pelanggan</strong> (harus berstatus Lunas).</small>
+                            <div class="mt-2">
+                                <label for="admin-qr-file" class="btn btn-sm btn-outline-primary mb-0" style="cursor: pointer;">
+                                    <i class="mdi mdi-image-search-outline mr-1"></i> Upload Gambar QR
+                                </label>
+                                <input type="file" id="admin-qr-file" accept="image/*" class="d-none">
+                            </div>
                         </div>
                         <div id="admin-qr-cam-wrap" class="d-none text-center">
-                            <video id="admin-qr-video" class="w-100 rounded border" style="max-height: 240px; object-fit: cover;" playsinline></video>
+                            <video id="admin-qr-video" class="w-100 rounded border" style="max-height: 240px; object-fit: cover;" playsinline muted></video>
+                            <canvas id="admin-qr-canvas" class="d-none"></canvas>
                             <button type="button" id="btn-admin-stop-qr" class="btn btn-sm btn-danger mt-2">Tutup Kamera</button>
                         </div>
                         <div id="admin-qr-error" class="alert alert-warning d-none mb-0 mt-2 small"></div>
@@ -399,6 +414,14 @@
     <script src="{{ asset('admin_assets/plugins/datatables/responsive.bootstrap4.min.js') }}"></script>
     <!-- Datatables init -->
     <script src="{{ asset('admin_assets/pages/datatables-demo.js') }}"></script>
+    <!-- Local QR Decoder (tanpa CDN & mendukung semua browser desktop/mobile) -->
+    <script src="{{ asset('js/jsqr.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        if (typeof Swal === 'undefined') {
+            document.write('<script src="{{ asset('js/sweetalert2.all.min.js') }}"><\/script>');
+        }
+    </script>
 
     <script>
         $(document).ready(function () {
@@ -432,7 +455,8 @@
                 $('#upd_alamat').text(button.data('alamat'));
                 $('#upd_layanan').text(button.data('layanan'));
                 $('#upd_pin').text(button.data('pin') || '-');
-                $('#upd_waktu_diambil').text(button.data('waktu-diambil') || '-');
+                $('#upd_jenis').text(button.data('jenis') || '-');
+                $('#upd_waktu_diambil').text(button.data('waktu-diambil') || 'Belum diverifikasi');
                 $('#upd_satuan').text(satuan);
                 $('#upd_harga_text').text(formatRupiah(hargaLayananAktif) + '/' + satuan);
 
@@ -459,6 +483,56 @@
             var adminQrStream = null;
             var adminQrTimer = null;
 
+            function submitDecodedQr(raw) {
+                var text = String(raw || '').trim();
+                var match = text.match(/RSV-\d{8}-\d+/i);
+                var kode = match ? match[0].toUpperCase() : text;
+                $('#pickup_kode_input').val(kode);
+                stopAdminQrCamera();
+
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'QR Terbaca',
+                        text: 'Memverifikasi kode ' + kode + '...',
+                        allowOutsideClick: false,
+                        showConfirmButton: false,
+                        didOpen: function () {
+                            Swal.showLoading();
+                        }
+                    });
+                }
+
+                $('#formVerifikasiPickup').submit();
+            }
+
+            $(document).on('click', '.btn-quick-verify', function () {
+                var btn = $(this);
+                var form = btn.closest('form');
+                var kode = btn.data('kode');
+                var pelanggan = btn.data('pelanggan');
+                var aksi = btn.data('aksi');
+
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'question',
+                        title: 'Konfirmasi Serah Terima',
+                        text: 'Verifikasi pesanan ' + kode + ' (' + pelanggan + ') ' + aksi + '?',
+                        showCancelButton: true,
+                        confirmButtonText: 'Ya, Konfirmasi',
+                        cancelButtonText: 'Batal',
+                        confirmButtonColor: '#28a745',
+                        cancelButtonColor: '#6c757d'
+                    }).then(function (result) {
+                        if (result.isConfirmed) {
+                            form.submit();
+                        }
+                    });
+                } else if (confirm('Konfirmasi pesanan ' + kode + ' ' + aksi + '?')) {
+                    form.submit();
+                }
+            });
+
             function stopAdminQrCamera() {
                 if (adminQrTimer) {
                     clearInterval(adminQrTimer);
@@ -468,47 +542,110 @@
                     adminQrStream.getTracks().forEach(function (t) { t.stop(); });
                     adminQrStream = null;
                 }
+                var video = document.getElementById('admin-qr-video');
+                if (video) {
+                    video.srcObject = null;
+                }
                 $('#admin-qr-cam-wrap').addClass('d-none');
+            }
+
+            function startAdminQrStream(constraints) {
+                return navigator.mediaDevices.getUserMedia(constraints);
             }
 
             $('#btn-admin-scan-qr').on('click', function () {
                 $('#admin-qr-error').addClass('d-none').text('');
 
-                if (!('BarcodeDetector' in window) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                if (typeof jsQR === 'undefined') {
                     $('#admin-qr-error')
-                        .text('Browser tidak mendukung scan kamera langsung. Gunakan Chrome/Edge terbaru, scanner QR USB, atau ketik kode/PIN secara manual.')
+                        .text('Library pembaca QR lokal belum termuat. Silakan refresh halaman (Ctrl+F5).')
                         .removeClass('d-none');
                     return;
                 }
 
-                var detector = new BarcodeDetector({ formats: ['qr_code'] });
-                var video = document.getElementById('admin-qr-video');
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    var msg = !window.isSecureContext
+                        ? 'Kamera live diblokir browser karena halaman tidak dibuka lewat HTTPS atau http://localhost. Gunakan http://localhost / HTTPS, atau klik "Upload Gambar QR" di bawah.'
+                        : 'Browser tidak menyediakan akses kamera (getUserMedia). Pastikan izin kamera tersedia, atau gunakan "Upload Gambar QR" / ketik kode manual.';
+                    $('#admin-qr-error').text(msg).removeClass('d-none');
+                    return;
+                }
 
-                navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+                stopAdminQrCamera();
+
+                var video = document.getElementById('admin-qr-video');
+                var canvas = document.getElementById('admin-qr-canvas');
+                var ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+                startAdminQrStream({ video: { facingMode: { ideal: 'environment' } } })
+                    .catch(function () {
+                        return startAdminQrStream({ video: true });
+                    })
                     .then(function (stream) {
                         adminQrStream = stream;
                         video.srcObject = stream;
+                        video.setAttribute('playsinline', true);
+                        video.muted = true;
                         video.play();
                         $('#admin-qr-cam-wrap').removeClass('d-none');
 
                         adminQrTimer = setInterval(function () {
-                            if (video.readyState !== video.HAVE_ENOUGH_DATA) return;
-                            detector.detect(video).then(function (codes) {
-                                if (codes && codes.length > 0) {
-                                    var raw = codes[0].rawValue || '';
-                                    var match = raw.match(/RSV-\d{8}-\d+/i);
-                                    $('#pickup_kode_input').val(match ? match[0].toUpperCase() : raw.trim());
-                                    stopAdminQrCamera();
-                                    $('#formVerifikasiPickup').submit();
-                                }
-                            }).catch(function () {});
-                        }, 350);
+                            if (video.readyState !== video.HAVE_ENOUGH_DATA || !video.videoWidth || !video.videoHeight) return;
+                            canvas.width = video.videoWidth;
+                            canvas.height = video.videoHeight;
+                            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                            var imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                            var code = jsQR(imageData.data, imageData.width, imageData.height, {
+                                inversionAttempts: 'attemptBoth'
+                            });
+                            if (code && code.data) {
+                                submitDecodedQr(code.data);
+                            }
+                        }, 200);
                     })
-                    .catch(function () {
-                        $('#admin-qr-error')
-                            .text('Kamera tidak dapat diakses. Pastikan izin kamera aktif atau ketik kode/PIN secara manual.')
-                            .removeClass('d-none');
+                    .catch(function (err) {
+                        var detail = (err && err.name === 'NotAllowedError')
+                            ? 'Izin kamera ditolak oleh browser. Klik ikon kamera/gembok di address bar lalu pilih Izinkan (Allow).'
+                            : 'Kamera tidak dapat diakses (' + (err && err.name ? err.name : 'Error') + '). Pastikan kamera tidak sedang dipakai aplikasi lain, atau gunakan "Upload Gambar QR".';
+                        $('#admin-qr-error').text(detail).removeClass('d-none');
                     });
+            });
+
+            $('#admin-qr-file').on('change', function (e) {
+                $('#admin-qr-error').addClass('d-none').text('');
+                var file = e.target.files && e.target.files[0];
+                if (!file) return;
+
+                if (typeof jsQR === 'undefined') {
+                    $('#admin-qr-error').text('Library pembaca QR belum termuat.').removeClass('d-none');
+                    return;
+                }
+
+                var reader = new FileReader();
+                reader.onload = function (ev) {
+                    var img = new Image();
+                    img.onload = function () {
+                        var canvas = document.getElementById('admin-qr-canvas');
+                        var ctx = canvas.getContext('2d', { willReadFrequently: true });
+                        canvas.width = img.width;
+                        canvas.height = img.height;
+                        ctx.drawImage(img, 0, 0);
+                        var imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                        var code = jsQR(imageData.data, imageData.width, imageData.height, {
+                            inversionAttempts: 'attemptBoth'
+                        });
+                        if (code && code.data) {
+                            submitDecodedQr(code.data);
+                        } else {
+                            $('#admin-qr-error')
+                                .text('QR Code tidak terbaca pada gambar tersebut. Pastikan gambar QR jelas dan tidak terpotong.')
+                                .removeClass('d-none');
+                        }
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+                $(this).val('');
             });
 
             $('#btn-admin-stop-qr').on('click', stopAdminQrCamera);
@@ -521,4 +658,28 @@
             @endif
         });
     </script>
+    @if (session('sukses') || session('success') || session('error'))
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                if (typeof Swal === 'undefined') return;
+                @if (session('sukses') || session('success'))
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Berhasil!',
+                        text: @json(session('sukses') ?? session('success')),
+                        confirmButtonText: 'OK',
+                        confirmButtonColor: '#28a745'
+                    });
+                @elseif (session('error'))
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Verifikasi Gagal',
+                        text: @json(session('error')),
+                        confirmButtonText: 'OK',
+                        confirmButtonColor: '#dc3545'
+                    });
+                @endif
+            });
+        </script>
+    @endif
 @endpush

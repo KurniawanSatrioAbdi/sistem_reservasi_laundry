@@ -258,7 +258,7 @@
                             </div>
                         </div>
                         <div class="member-info">
-                            <h4><a href="{{ url('/team-details') }}">Kurniawan</a></h4>
+                            <h4><a href="{{ route('team.details', ['member' => 'kurniawan']) }}">Kurniawan</a></h4>
                             <span class="position">Founder &amp; Owner</span>
                         </div>
                     </div>
@@ -277,7 +277,7 @@
                             </div>
                         </div>
                         <div class="member-info">
-                            <h4><a href="{{ url('/team-details') }}">Satria</a></h4>
+                            <h4><a href="{{ route('team.details', ['member' => 'satria']) }}">Satria</a></h4>
                             <span class="position">Manajer Operasional</span>
                         </div>
                     </div>
@@ -296,7 +296,7 @@
                             </div>
                         </div>
                         <div class="member-info">
-                            <h4><a href="{{ url('/team-details') }}">Maurix</a></h4>
+                            <h4><a href="{{ route('team.details', ['member' => 'maurix']) }}">Maurix</a></h4>
                             <span class="position">Quality Control</span>
                         </div>
                     </div>

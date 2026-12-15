@@ -46,7 +46,7 @@
         <div class="col-lg-4">
             <div class="card">
                 <div class="card-body text-center">
-                    <img src="{{ asset('admin_assets/images/users/avatar-2.jpg') }}" alt="Avatar" class="rounded-circle avatar-lg img-thumbnail mb-3">
+                    <img src="{{ asset('images/admin/avatar-laundry.jpg') }}" alt="Avatar" class="rounded-circle avatar-lg img-thumbnail mb-3" style="object-fit: cover;">
                     <h4 class="mb-1">{{ $user->name }}</h4>
                     <p class="text-muted mb-2">{{ '@' . ($user->username ?? '-') }}</p>
                     <span class="badge badge-soft-primary text-uppercase">{{ $user->role ?? 'admin' }}</span>

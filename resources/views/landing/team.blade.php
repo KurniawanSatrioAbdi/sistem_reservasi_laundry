@@ -35,7 +35,7 @@
                                         <a href="#"><i class="fab fa-whatsapp"></i></a>
                                     </div>
                                     <div class="member-info text-center">
-                                        <h4 class="title"><a href="{{ route('team.details') }}">Kurniawan</a></h4>
+                                        <h4 class="title"><a href="{{ route('team.details', ['member' => 'kurniawan']) }}">Kurniawan</a></h4>
                                         <span class="position">Founder &amp; Owner</span>
                                     </div>
                                 </div>
@@ -56,7 +56,7 @@
                                         <a href="#"><i class="fab fa-whatsapp"></i></a>
                                     </div>
                                     <div class="member-info text-center">
-                                        <h4 class="title"><a href="{{ route('team.details') }}">Satria</a></h4>
+                                        <h4 class="title"><a href="{{ route('team.details', ['member' => 'satria']) }}">Satria</a></h4>
                                         <span class="position">Manajer Operasional</span>
                                     </div>
                                 </div>
@@ -77,7 +77,7 @@
                                         <a href="#"><i class="fab fa-whatsapp"></i></a>
                                     </div>
                                     <div class="member-info text-center">
-                                        <h4 class="title"><a href="{{ route('team.details') }}">Maurix</a></h4>
+                                        <h4 class="title"><a href="{{ route('team.details', ['member' => 'maurix']) }}">Maurix</a></h4>
                                         <span class="position">Quality Control</span>
                                     </div>
                                 </div>

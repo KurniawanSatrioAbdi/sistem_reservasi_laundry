@@ -163,9 +163,6 @@
                                         <div class="bizzen-image image-one" data-aos="fade-up" data-aos-duration="1000">
                                             <img src="{{ asset('landing/images/home-three/gallery/who-we.jpg') }}" alt="">
                                         </div>
-                                        <div class="bizzen-image image-two" data-aos="fade-up" data-aos-duration="1200">
-                                            <img src="{{ asset('landing/images/home-three/gallery/who-we2.jpg') }}" alt="">
-                                        </div>
                                     </div>
                                 </div>
                                 <div class="col-xl-7 col-lg-10">
@@ -284,6 +281,83 @@
                         </div>
                     </section><!--======  End Features Section  ======-->
                     <!--======  Start Project Section  ======-->
+                    <style>
+                        .bizzen-project_three .project-slider {
+                            position: relative;
+                            padding: 0 24px;
+                            cursor: grab;
+                        }
+                        .bizzen-project_three .project-slider:active {
+                            cursor: grabbing;
+                        }
+                        .bizzen-project_three .project-slider .slick-slide {
+                            margin: 0 12px;
+                        }
+                        .bizzen-project_three .project-slider .slick-track .bizzen-project-item:nth-child(even) {
+                            margin-top: 0 !important;
+                        }
+                        .bizzen-project_three .project-thumbnail img {
+                            width: 100%;
+                            height: 420px;
+                            object-fit: cover;
+                            display: block;
+                            -webkit-user-drag: none;
+                            user-select: none;
+                        }
+                        .bizzen-project_three .slick-arrow {
+                            position: absolute;
+                            top: 50%;
+                            transform: translateY(-50%);
+                            z-index: 10;
+                            width: 46px;
+                            height: 46px;
+                            border-radius: 50%;
+                            border: 1px solid #e2e8f0;
+                            background: #ffffff;
+                            color: #111827;
+                            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            cursor: pointer;
+                            transition: all 0.25s ease;
+                        }
+                        .bizzen-project_three .slick-arrow:hover {
+                            background: var(--secondary-color, #0d6efd);
+                            color: #ffffff;
+                            border-color: transparent;
+                        }
+                        .bizzen-project_three .slick-arrow.prev {
+                            left: 16px;
+                        }
+                        .bizzen-project_three .slick-arrow.next {
+                            right: 16px;
+                        }
+                        .bizzen-project_three .slick-dots {
+                            display: flex;
+                            justify-content: center;
+                            gap: 8px;
+                            margin-top: 24px;
+                            padding: 0;
+                            list-style: none;
+                        }
+                        .bizzen-project_three .slick-dots li button {
+                            font-size: 0;
+                            width: 10px;
+                            height: 10px;
+                            padding: 0;
+                            border-radius: 50%;
+                            border: none;
+                            background: #cbd5e1;
+                            cursor: pointer;
+                            transition: all 0.25s ease;
+                        }
+                        .bizzen-project_three .slick-dots li.slick-active button {
+                            width: 26px;
+                            border-radius: 6px;
+                            background: var(--secondary-color, #0d6efd);
+                        }
+                    </style>
                     <section class="bizzen-project_three pt-115 pb-120">
                         <div class="container">
                             <div class="row justify-content-center">
@@ -337,7 +411,7 @@
                             <!--=== Bizzen Project Item ===-->
                             <div class="bizzen-project-item style-three">
                                 <div class="project-thumbnail" style="border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
-                                    <img src="{{ asset('landing/images/home-three/project/project-img3.png') }}" alt="Laundry Express">
+                                    <img src="{{ asset('landing/images/home-three/project/project-img3.jpg') }}" alt="Laundry Express">
                                     <div class="hover-overlay"></div>
                                     <div class="hover-content">
                                         <div class="project-content">
@@ -355,7 +429,7 @@
                             <!--=== Bizzen Project Item ===-->
                             <div class="bizzen-project-item style-three">
                                 <div class="project-thumbnail" style="border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
-                                    <img src="{{ asset('landing/images/home-three/project/project-img4.png') }}" alt="Cuci Bed Cover">
+                                    <img src="{{ asset('landing/images/home-three/project/project-img4.jpg') }}" alt="Cuci Bed Cover">
                                     <div class="hover-overlay"></div>
                                     <div class="hover-content">
                                         <div class="project-content">
@@ -373,7 +447,7 @@
                             <!--=== Bizzen Project Item ===-->
                             <div class="bizzen-project-item style-three">
                                 <div class="project-thumbnail" style="border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
-                                    <img src="{{ asset('landing/images/home-three/project/project-img5.jpg') }}" alt="Cuci Sepatu">
+                                    <img src="{{ asset('landing/images/home-three/project/cuci-sepatu-tas.jpg') }}" alt="Cuci Sepatu &amp; Tas">
                                     <div class="hover-overlay"></div>
                                     <div class="hover-content">
                                         <div class="project-content">
