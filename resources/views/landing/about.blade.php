@@ -224,7 +224,7 @@
                 <div class="col-xl-6">
                     <!--=== Bizzen Image ===-->
                     <div class="bizzen-image mb-50" data-aos="fade-up" data-aos-duration="1000">
-                        <img src="{{ asset('landing/images/innerpage/gallery/biz-img1.jpg') }}" alt="Kurnia Laundry">
+                        <img src="{{ asset('landing/images/innerpage/gallery/pakaian bersih.png') }}" alt="Kurnia Laundry">
                     </div>
                 </div>
             </div>
@@ -341,7 +341,7 @@
                         <p>“Sangat terbantu dengan sistem reservasi online-nya. Cucian dijemput tepat waktu, hasilnya bersih, rapi, dan wanginya awet banget!”</p>
                         <div class="author-thumb-item">
                             <div class="author-thumb">
-                                <img src="{{ asset('landing/images/innerpage/testimonial/author-img1.png') }}" alt="Pelanggan Kurnia Laundry">
+                                <img src="{{ asset('landing/images/innerpage/testimonial/resized (2).png') }}" alt="Pelanggan Kurnia Laundry">
                             </div>
                             <div class="author-info">
                                 <h5>Rina Wijaya</h5>
@@ -368,7 +368,7 @@
                         <p>“Layanan ekspres 24 jam-nya benar-benar penyelamat saat butuh kemeja kerja cepat. Packing rapi dan tidak pernah ada pakaian yang tertukar.”</p>
                         <div class="author-thumb-item">
                             <div class="author-thumb">
-                                <img src="{{ asset('landing/images/innerpage/testimonial/author-img1.png') }}" alt="Pelanggan Kurnia Laundry">
+                                <img src="{{ asset('landing/images/innerpage/testimonial/resized (3).png') }}" alt="Pelanggan Kurnia Laundry">
                             </div>
                             <div class="author-info">
                                 <h5>Andi Saputra</h5>
@@ -395,7 +395,7 @@
                         <p>“Harga transparan dan pelayanannya ramah. Cuci bed cover di sini hasilnya empuk dan harum, pasti jadi langganan terus.”</p>
                         <div class="author-thumb-item">
                             <div class="author-thumb">
-                                <img src="{{ asset('landing/images/innerpage/testimonial/author-img1.png') }}" alt="Pelanggan Kurnia Laundry">
+                                <img src="{{ asset('landing/images/innerpage/testimonial/resized (3).png') }}" alt="Pelanggan Kurnia Laundry">
                             </div>
                             <div class="author-info">
                                 <h5>Nadia Putri</h5>
@@ -422,7 +422,7 @@
                         <p>“Praktis banget buat yang sibuk. Tinggal reservasi dari HP, kurir datang jemput, dan besoknya pakaian sudah kembali rapi siap masuk lemari.”</p>
                         <div class="author-thumb-item">
                             <div class="author-thumb">
-                                <img src="{{ asset('landing/images/innerpage/testimonial/author-img1.png') }}" alt="Pelanggan Kurnia Laundry">
+                                <img src="{{ asset('landing/images/innerpage/testimonial/resized (3).png') }}" alt="Pelanggan Kurnia Laundry">
                             </div>
                             <div class="author-info">
                                 <h5>Fajar Nugroho</h5>

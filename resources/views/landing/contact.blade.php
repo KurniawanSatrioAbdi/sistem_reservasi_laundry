@@ -2,7 +2,7 @@
 
 @section('content')
     <!--======  Start Page Hero Section  ======-->
-    <section class="page-hero bg_cover p-r z-1" style="background-image: url('{{ asset('landing/images/innerpage/bg/page-bg.jpg') }}');">
+    <section class="page-hero bg_cover p-r z-1" style="background-image: url('{{ asset('landing/images/innerpage/bg/page-bg.png') }}');">
         <div class="container">
             <div class="row justify-content-center">
                 <div class="col-lg-10">

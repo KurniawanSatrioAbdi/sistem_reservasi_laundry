@@ -26,7 +26,7 @@
                 <!--=== Service Main ===-->
                 <div class="service-item-main mb-60">
                     <div class="service-thumbnail mb-30" data-aos="fade-up" data-aos-duration="800">
-                        <img src="{{ asset('landing/images/innerpage/service/service-single1.jpg') }}" alt="Detail Layanan Kurnia Laundry">
+                        <img src="{{ asset('landing/images/innerpage/service/resized (5).png') }}" alt="Detail Layanan Kurnia Laundry">
                     </div>
                     <div class="service-content" data-aos="fade-up" data-aos-duration="800">
                         <h4 class="title">Perawatan Pakaian Menyeluruh dengan Sistem Reservasi Online yang Praktis</h4>
@@ -51,7 +51,7 @@
                             </div>
                             <div class="col-lg-6">
                                 <div class="bizzen-image mb-40">
-                                    <img src="{{ asset('landing/images/innerpage/service/service-single2.jpg') }}" alt="Proses Pencucian Kurnia Laundry">
+                                    <img src="{{ asset('landing/images/innerpage/service/resized (6).png') }}" alt="Proses Pencucian Kurnia Laundry">
                                 </div>
                             </div>
                             <p>
@@ -60,12 +60,12 @@
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="bizzen-image mb-60">
-                                        <img src="{{ asset('landing/images/innerpage/service/service-single3.jpg') }}" alt="Setrika Uap Rapi">
+                                        <img src="{{ asset('landing/images/innerpage/service/resized (7).png') }}" alt="Setrika Uap Rapi">
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="bizzen-image mb-60">
-                                        <img src="{{ asset('landing/images/innerpage/service/service-single4.jpg') }}" alt="Packing Higienis Kurnia Laundry">
+                                        <img src="{{ asset('landing/images/innerpage/service/resized (8).png') }}" alt="Packing Higienis Kurnia Laundry">
                                     </div>
                                 </div>
                             </div>
@@ -133,9 +133,9 @@
                         Kami juga menyediakan pilihan aroma pewangi serta catatan khusus bagi pelanggan yang memiliki kebutuhan perawatan tertentu, seperti pakaian bayi, bahan sutra, atau penanganan noda membandel.
                     </p>
                     <div class="bizzen-image-box">
-                        <img src="{{ asset('landing/images/innerpage/service/intro-img1.jpg') }}" alt="Video Profil Kurnia Laundry">
+                        <img src="{{ asset('landing/images/innerpage/service/resized (9).png') }}" alt="Video Profil Kurnia Laundry">
                         <div class="play-button">
-                            <a href="https://www.youtube.com/watch?v=H7jpB4WnAH8" class="video-popup">
+                            <a href="https://youtu.be/Ag7LVS3ol-0?si=bpySlnk_6iZKv9PO" class="video-popup">
                                 <img src="{{ asset('landing/images/innerpage/service/play-btn.png') }}" alt="Putar Video">
                             </a>
                         </div>

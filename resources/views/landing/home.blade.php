@@ -288,7 +288,7 @@
                         <div class="container">
                             <div class="row justify-content-center">
                                 <div class="col-lg-7">
-<!--=== Section Title ===-->
+                            <!--=== Section Title ===-->
                                     <div class="section-title text-center mb-60">
                                         <span class="sub-title" data-aos="fade-down" data-aos-duration="1000">LAYANAN KAMI</span>
                                         <h2 class="text-anm">Semua Kebutuhan Laundry dalam Satu Tempat</h2>
@@ -319,7 +319,7 @@
                             <!--=== Bizzen Project Item ===-->
                             <div class="bizzen-project-item style-three">
                                 <div class="project-thumbnail" style="border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
-                                    <img src="{{ asset('landing/images/home-three/project/project-img2.jpg') }}" alt="Cuci Setrika">
+                                    <img src="{{ asset('landing/images/home-three/project/project-img2.png') }}" alt="Cuci Setrika">
                                     <div class="hover-overlay"></div>
                                     <div class="hover-content">
                                         <div class="project-content">
@@ -337,7 +337,7 @@
                             <!--=== Bizzen Project Item ===-->
                             <div class="bizzen-project-item style-three">
                                 <div class="project-thumbnail" style="border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
-                                    <img src="{{ asset('landing/images/home-three/project/project-img3.jpg') }}" alt="Laundry Express">
+                                    <img src="{{ asset('landing/images/home-three/project/project-img3.png') }}" alt="Laundry Express">
                                     <div class="hover-overlay"></div>
                                     <div class="hover-content">
                                         <div class="project-content">
@@ -355,7 +355,7 @@
                             <!--=== Bizzen Project Item ===-->
                             <div class="bizzen-project-item style-three">
                                 <div class="project-thumbnail" style="border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
-                                    <img src="{{ asset('landing/images/home-three/project/project-img4.jpg') }}" alt="Cuci Bed Cover">
+                                    <img src="{{ asset('landing/images/home-three/project/project-img4.png') }}" alt="Cuci Bed Cover">
                                     <div class="hover-overlay"></div>
                                     <div class="hover-content">
                                         <div class="project-content">
@@ -487,7 +487,7 @@
                                     <div class="pricing-wrapper" data-aos="fade-up" data-aos-duration="1200">
                                         <div class="table-responsive">
                                             <div class="table-area">
-                                                <div class="bizzen-pricing-item style-two">
+                                                <div class="bizzen-pricing-item style-two" id="interactivePricingTable">
                                                     <!--=== Pricing Header  ===-->
                                                     <div class="pricing-header-wrap">
                                                         <div class="pricing-title">
@@ -501,7 +501,7 @@
                                                             </a>
                                                         </div>
                                                         @forelse ($layanans as $index => $layanan)
-                                                            <div class="pricing-header {{ $index === 1 ? 'bg-active' : '' }}">
+                                                            <div class="pricing-header" data-col="{{ $index }}">
                                                                 <span class="plan">{{ $layanan->nama_layanan }}</span>
                                                                 <h2 class="price">
                                                                     <span class="currency">Rp</span>{{ number_format($layanan->harga, 0, ',', '.') }}<span class="duration">/{{ $layanan->satuan }}</span>
@@ -522,35 +522,35 @@
                                                         <div class="pricing-body-item">
                                                             <div class="pricing-title">Satuan Hitung</div>
                                                             @foreach ($layanans as $index => $layanan)
-                                                                <div class="pricing-list {{ $index === 1 ? 'bg-active' : '' }}">{{ $layanan->satuan }}</div>
+                                                                <div class="pricing-list" data-col="{{ $index }}">{{ $layanan->satuan }}</div>
                                                             @endforeach
                                                         </div>
                                                         <!--=== Pricing Body Item  ===-->
                                                         <div class="pricing-body-item">
                                                             <div class="pricing-title">Estimasi Selesai</div>
                                                             @foreach ($layanans as $index => $layanan)
-                                                                <div class="pricing-list {{ $index === 1 ? 'bg-active' : '' }}">{{ $layanan->estimasi_hari }} Hari</div>
+                                                                <div class="pricing-list" data-col="{{ $index }}">{{ $layanan->estimasi_hari }} Hari</div>
                                                             @endforeach
                                                         </div>
                                                         <!--=== Pricing Body Item  ===-->
                                                         <div class="pricing-body-item">
                                                             <div class="pricing-title">Dicuci dengan deterjen aman</div>
                                                             @foreach ($layanans as $index => $layanan)
-                                                                <div class="pricing-list {{ $index === 1 ? 'bg-active' : '' }}"><i class="fas fa-check-circle"></i></div>
+                                                                <div class="pricing-list" data-col="{{ $index }}"><i class="fas fa-check-circle"></i></div>
                                                             @endforeach
                                                         </div>
                                                         <!--=== Pricing Body Item  ===-->
                                                         <div class="pricing-body-item">
                                                             <div class="pricing-title">Pewangi pilihan</div>
                                                             @foreach ($layanans as $index => $layanan)
-                                                                <div class="pricing-list {{ $index === 1 ? 'bg-active' : '' }}"><i class="fas fa-check-circle"></i></div>
+                                                                <div class="pricing-list" data-col="{{ $index }}"><i class="fas fa-check-circle"></i></div>
                                                             @endforeach
                                                         </div>
                                                         <!--=== Pricing Body Item  ===-->
                                                         <div class="pricing-body-item">
                                                             <div class="pricing-title">Antar jemput tersedia</div>
                                                             @foreach ($layanans as $index => $layanan)
-                                                                <div class="pricing-list {{ $index === 1 ? 'bg-active' : '' }}"><i class="fas fa-check-circle"></i></div>
+                                                                <div class="pricing-list" data-col="{{ $index }}"><i class="fas fa-check-circle"></i></div>
                                                             @endforeach
                                                         </div>
                                                     </div>
@@ -562,6 +562,34 @@
                             </div>
                         </div>
                     </section><!--====== End Pricing Section  ======-->
+
+                    <style>
+                        #interactivePricingTable .pricing-header,
+                        #interactivePricingTable .pricing-list {
+                            transition: background-color 0.25s ease, color 0.25s ease;
+                        }
+                    </style>
+
+                    <script>
+                        document.addEventListener('DOMContentLoaded', function () {
+                            const table = document.getElementById('interactivePricingTable');
+                            if (!table) return;
+
+                            const cells = table.querySelectorAll('[data-col]');
+
+                            cells.forEach(cell => {
+                                cell.addEventListener('mouseenter', function () {
+                                    const col = this.getAttribute('data-col');
+                                    cells.forEach(c => c.classList.remove('bg-active'));
+                                    table.querySelectorAll(`[data-col="${col}"]`).forEach(c => c.classList.add('bg-active'));
+                                });
+                            });
+
+                            table.addEventListener('mouseleave', function () {
+                                cells.forEach(c => c.classList.remove('bg-active'));
+                            });
+                        });
+                    </script>
                     <!--======  Start Faq Section  ======-->
                     <section class="bizzen-faq_one bg_cover pt-120 pb-70" style="background-image: url(/landing/images/home-three/bg/faq-bg.jpg);">
                         <div class="container">

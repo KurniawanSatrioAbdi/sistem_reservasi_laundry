@@ -3,7 +3,7 @@
 <meta name="description" content="Business, Consulting, Finance">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <!--====== Title ======-->
-<title>@yield('title', 'Bizzen - Business Consulting')</title>
+<title>@yield('title', 'Bizzen - Kurnia Laundry')</title>
 <!--====== Favicon Icon ======-->
 <link rel="shortcut icon" href="{{ asset('landing/images/favicon.png') }}" type="image/png">
 <!--====== Google Fonts ======-->

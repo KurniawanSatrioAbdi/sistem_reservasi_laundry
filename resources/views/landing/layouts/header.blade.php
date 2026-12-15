@@ -1,3 +1,20 @@
+<style>
+    header.header-area.header-three,
+    header.header-area.header-three .header-navigation {
+        position: relative !important;
+        background-color: #ffffff !important;
+        box-shadow: 0 2px 15px rgba(0, 0, 0, 0.06);
+        z-index: 999;
+    }
+
+    header.header-area.header-three.sticky {
+        position: fixed !important;
+        top: 0;
+        left: 0;
+        width: 100%;
+    }
+</style>
+
 <!--=== Start  Header Area  ===-->
 <header class="header-area header-three">
     <!--====  Header Navigation  ===-->
@@ -39,7 +56,6 @@
                                 <ul class="sub-menu">
                                     <li><a href="{{ route('blog') }}">Blog Grid</a></li>
                                     <li><a href="{{ route('blog.standard') }}">Blog Standar</a></li>
-                                    <li><a href="{{ route('blog.details') }}">Detail Blog</a></li>
                                 </ul>
                             </li>
                             <li class="menu-item has-children"><a href="#">Halaman</a>

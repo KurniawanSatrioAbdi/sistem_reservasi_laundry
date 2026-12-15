@@ -185,7 +185,7 @@
                     <!--=== Bizzen Image Box ===-->
                     <div class="bizzen-image-box mb-5 mb-xl-0">
                         <div class="bizzen-image image-one" data-aos="fade-up" data-aos-duration="800">
-                            <img src="{{ asset('landing/images/innerpage/gallery/who-we.jpg') }}" alt="Proses Cuci Kurnia Laundry">
+                            <img src="{{ asset('landing/images/innerpage/gallery/resized (4).png') }}" alt="Proses Cuci Kurnia Laundry">
                         </div>
                         <div class="bizzen-image image-two" data-aos="fade-up" data-aos-duration="1000">
                             <img src="{{ asset('landing/images/innerpage/gallery/who-we2.jpg') }}" alt="Hasil Setrika Rapi Kurnia Laundry">
