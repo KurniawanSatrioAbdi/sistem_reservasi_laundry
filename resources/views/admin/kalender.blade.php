@@ -19,6 +19,23 @@
         .fc-event.bg-secondary .fc-content {
             color: #ffffff !important;
         }
+        @media (max-width: 575.98px) {
+            .fc-toolbar {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 6px;
+            }
+            .fc-toolbar .fc-left,
+            .fc-toolbar .fc-center,
+            .fc-toolbar .fc-right {
+                float: none !important;
+                margin-bottom: 6px;
+            }
+            .fc-toolbar h2 {
+                font-size: 16px;
+            }
+        }
     </style>
 @endpush
 

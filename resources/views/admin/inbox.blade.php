@@ -32,8 +32,8 @@
         <div class="col-12">
             <div class="card">
                 <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h4 class="card-title mb-0">Pesanan Masuk &amp; Catatan Pelanggan</h4>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                        <h4 class="card-title mb-2 mb-sm-0">Pesanan Masuk &amp; Catatan Pelanggan</h4>
                         <a href="{{ route('admin.reservasi.index') }}" class="btn btn-primary btn-sm waves-effect waves-light">
                             <i class="mdi mdi-table-merge-cells mr-1"></i> Kelola Data Reservasi
                         </a>

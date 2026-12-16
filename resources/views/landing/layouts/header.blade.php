@@ -4,7 +4,7 @@
         position: relative !important;
         background-color: #ffffff !important;
         box-shadow: 0 2px 15px rgba(0, 0, 0, 0.06);
-        z-index: 999;
+        z-index: 1005 !important;
     }
 
     header.header-area.header-three.sticky {
@@ -12,6 +12,18 @@
         top: 0;
         left: 0;
         width: 100%;
+        z-index: 1005 !important;
+    }
+
+    @media screen and (max-width: 1199.98px) {
+        .header-navigation .theme-nav-menu .main-menu ul li {
+            position: relative;
+        }
+        .header-navigation .theme-nav-menu .main-menu ul li .dd-trigger {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
     }
 </style>
 
@@ -29,9 +41,12 @@
                 <!--=== Main Menu ===-->
                 <div class="theme-nav-menu">
                     <!--=== Menu Top ===-->
-                    <div class="theme-menu-top d-block d-xl-none">
+                    <div class="theme-menu-top d-flex align-items-center justify-content-between d-xl-none mb-3">
                         <div class="site-branding">
                             <a href="{{ route('home') }}" class="brand-logo"><img src="{{ asset('landing/images/home-three/logo/logo-main.png') }}" alt="Logo Utama"></a>
+                        </div>
+                        <div class="navbar-close" style="cursor: pointer;" aria-label="Tutup Menu">
+                            <i class="far fa-times"></i>
                         </div>
                     </div>
                     <!--=== Main Menu ===-->
@@ -100,3 +115,19 @@
         </div>
     </div>    
 </header><!--=== End  Header Area  ===-->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        if (!window.jQuery) return;
+        var $ = window.jQuery;
+        var $navMenu = $('.theme-nav-menu');
+
+        // Izinkan klik langsung pada teks menu induk (href="#") di mode mobile untuk membuka submenu
+        $navMenu.on('click', '.main-menu > ul > li.has-children > a', function (e) {
+            if ($(window).width() <= 1199 && $(this).attr('href') === '#') {
+                e.preventDefault();
+                if ($(e.target).closest('.dd-trigger').length) return;
+                $(this).find('.dd-trigger').trigger('click');
+            }
+        });
+    });
+</script>

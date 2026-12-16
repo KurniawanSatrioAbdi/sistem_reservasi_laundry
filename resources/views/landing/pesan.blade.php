@@ -25,7 +25,7 @@
         <div class="container">
             <div class="row justify-content-center align-items-start">
                 <div class="col-xl-5 col-lg-10 mb-5 mb-xl-0">
-                    <div class="contact-wrapper p-4 p-md-5 mb-4" style="background: #f7f7f7; border-radius: 12px;">
+                    <div class="contact-wrapper p-3 p-sm-4 p-md-5 mb-4" style="background: #f7f7f7; border-radius: 12px;">
                         <h3 class="mb-3">Sudah Punya Kode / QR Reservasi?</h3>
                         <p class="mb-4">Pantau status cucian Anda secara langsung (Menunggu Konfirmasi, Dijemput, Dicuci, hingga Selesai) menggunakan kode atau scan QR Code.</p>
                         <form action="{{ route('cek.status') }}" method="GET">
@@ -50,7 +50,7 @@
                 </div>
 
                 <div class="col-xl-7 col-lg-10">
-                    <div class="contact-wrapper p-4 p-md-5" style="background: #ffffff; border: 1px solid #e9ecef; border-radius: 12px;">
+                    <div class="contact-wrapper p-3 p-sm-4 p-md-5" style="background: #ffffff; border: 1px solid #e9ecef; border-radius: 12px;">
                         <h3 class="mb-2">Form Pemesanan Laundry</h3>
                         <p class="mb-4">Isi data di bawah ini untuk penjemputan kurir atau datang langsung ke outlet kami.</p>
 

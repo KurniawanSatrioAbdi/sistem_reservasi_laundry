@@ -7,7 +7,7 @@
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-lg-8">
-                <div class="p-4 p-md-5 mb-4 bg-white" style="border-radius: 12px; border: 1px solid #e9ecef;">
+                <div class="p-3 p-sm-4 p-md-5 mb-4 bg-white" style="border-radius: 12px; border: 1px solid #e9ecef;">
 
                     <!-- Header Kode Reservasi & Status -->
                     <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-3 mb-4">
@@ -32,16 +32,16 @@
 
                     <!-- Stepper Alur Proses -->
                     <div class="row text-center mb-4 g-2">
-                        <div class="col-4">
-                            <div class="p-2 rounded bg-success text-white small fw-semibold">1. Pesanan Dibuat</div>
+                        <div class="col-12 col-sm-4">
+                            <div class="p-2 rounded h-100 bg-success text-white small fw-semibold">1. Pesanan Dibuat</div>
                         </div>
-                        <div class="col-4">
-                            <div class="p-2 rounded {{ $reservasi->total_biaya > 0 ? 'bg-success text-white' : 'bg-warning text-dark' }} small fw-semibold">
+                        <div class="col-12 col-sm-4">
+                            <div class="p-2 rounded h-100 {{ $reservasi->total_biaya > 0 ? 'bg-success text-white' : 'bg-warning text-dark' }} small fw-semibold">
                                 2. Konfirmasi & Timbang
                             </div>
                         </div>
-                        <div class="col-4">
-                            <div class="p-2 rounded {{ $reservasi->status_pembayaran === 'lunas' ? 'bg-success text-white' : 'bg-light text-muted border' }} small fw-semibold">
+                        <div class="col-12 col-sm-4">
+                            <div class="p-2 rounded h-100 {{ $reservasi->status_pembayaran === 'lunas' ? 'bg-success text-white' : 'bg-light text-muted border' }} small fw-semibold">
                                 3. Bayar & Tiket QR
                             </div>
                         </div>
@@ -49,10 +49,11 @@
 
                     <!-- Rincian Data Pemesanan -->
                     <h5 class="mb-3">Rincian Pemesanan</h5>
-                    <table class="table table-borderless mb-4">
+                    <div class="table-responsive mb-4">
+                    <table class="table table-borderless mb-0">
                         <tr>
-                            <td class="text-muted" width="38%">Nama Pelanggan</td>
-                            <td class="fw-semibold">: {{ $reservasi->nama_pelanggan }} ({{ $reservasi->no_wa }})</td>
+                            <td class="text-muted" style="min-width: 140px; width: 38%;">Nama Pelanggan</td>
+                            <td class="fw-semibold text-break">: {{ $reservasi->nama_pelanggan }} ({{ $reservasi->no_wa }})</td>
                         </tr>
                         <tr>
                             <td class="text-muted">Paket Layanan</td>
@@ -81,10 +82,11 @@
                         @if ($reservasi->catatan)
                         <tr>
                             <td class="text-muted">Catatan</td>
-                            <td>: {{ $reservasi->catatan }}</td>
+                            <td class="text-break">: {{ $reservasi->catatan }}</td>
                         </tr>
                         @endif
                     </table>
+                    </div>
 
                     <!-- Kotak QR Code Reservasi (Selalu Tampil Sejak Pemesanan Dibuat) -->
                     <div class="p-4 rounded mb-4 text-center" style="background: #ffffff; border: 1px solid #e2e8f0;">

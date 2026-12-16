@@ -63,8 +63,8 @@
         <div class="col-12">
             <div class="card">
                 <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h4 class="card-title mb-0">Daftar Layanan</h4>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                        <h4 class="card-title mb-2 mb-sm-0">Daftar Layanan</h4>
                         <a href="javascript:void(0);" class="btn btn-primary btn-sm waves-effect waves-light" data-toggle="modal" data-target="#modalTambahLayanan">
                             <i class="mdi mdi-plus mr-1"></i> Tambah Layanan
                         </a>

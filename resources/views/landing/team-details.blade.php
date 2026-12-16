@@ -52,6 +52,14 @@
             min-width: 140px;
             justify-content: center;
         }
+        @media screen and (max-width: 575.98px) {
+            .bizzen-team-details-sec .team-switcher-btn {
+                min-width: 0;
+                flex: 1 1 auto;
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+        }
     </style>
     <section class="bizzen-team-details-sec pt-120 pb-100">
         <div class="container">

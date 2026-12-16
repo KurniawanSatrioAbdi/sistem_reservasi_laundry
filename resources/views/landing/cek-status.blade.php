@@ -27,7 +27,7 @@
         <div class="container">
             <div class="row justify-content-center">
                 <div class="col-xl-8 col-lg-10">
-                    <div class="p-4 p-md-5 mb-4" style="background: #ffffff; border: 1px solid #e9ecef; border-radius: 12px;">
+                    <div class="p-3 p-sm-4 p-md-5 mb-4" style="background: #ffffff; border: 1px solid #e9ecef; border-radius: 12px;">
                         <h3 class="mb-2 text-center">Lacak Progres Laundry Anda</h3>
                         <p class="text-muted text-center mb-4">Masukkan kode reservasi / PIN atau langsung scan QR Code tanpa perlu mengetik.</p>
 
@@ -59,7 +59,7 @@
                         </div>
 
                         <div id="qr-reader-cek-wrap" class="mt-3 d-none text-center">
-                            <div id="qr-reader-cek" class="mx-auto" style="max-width: 340px;"></div>
+                            <div id="qr-reader-cek" class="mx-auto" style="width: 100%; max-width: 340px;"></div>
                             <button type="button" id="btn-stop-kamera-cek" class="btn btn-sm btn-danger mt-2">
                                 Tutup Kamera
                             </button>
@@ -88,7 +88,7 @@
                             $currentIndex = array_search($reservasi->status_cucian, $urutanKeys, true);
                         @endphp
 
-                        <div class="p-4 p-md-5" style="background: #ffffff; border: 1px solid #e9ecef; border-radius: 12px;">
+                        <div class="p-3 p-sm-4 p-md-5" style="background: #ffffff; border: 1px solid #e9ecef; border-radius: 12px;">
                             <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-3 mb-4">
                                 <div>
                                     <span class="text-muted small d-block">Kode Reservasi</span>

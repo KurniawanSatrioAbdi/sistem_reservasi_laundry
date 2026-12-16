@@ -56,7 +56,7 @@
                             @endif
                         </h4>
                         <div class="d-flex flex-wrap align-items-center">
-                            <form method="GET" action="{{ route('admin.reservasi.index') }}" class="mr-2">
+                            <form method="GET" action="{{ route('admin.reservasi.index') }}" class="mr-2 mb-2 mb-md-0">
                                 @if (!empty($search))
                                     <input type="hidden" name="q" value="{{ $search }}">
                                 @endif
@@ -69,10 +69,10 @@
                                     <option value="diantar_diambil" {{ $statusFilter === 'diantar_diambil' ? 'selected' : '' }}>Sudah Diantar/Diambil</option>
                                 </select>
                             </form>
-                            <a href="javascript:void(0);" class="btn btn-success btn-sm waves-effect waves-light mr-2" data-toggle="modal" data-target="#modalVerifikasiPickup">
+                            <a href="javascript:void(0);" class="btn btn-success btn-sm waves-effect waves-light mr-2 mb-2 mb-md-0" data-toggle="modal" data-target="#modalVerifikasiPickup">
                                 <i class="mdi mdi-qrcode-scan mr-1"></i> Verifikasi PIN / QR
                             </a>
-                            <a href="javascript:void(0);" class="btn btn-primary btn-sm waves-effect waves-light" data-toggle="modal" data-target="#modalTambahReservasi">
+                            <a href="javascript:void(0);" class="btn btn-primary btn-sm waves-effect waves-light mb-2 mb-md-0" data-toggle="modal" data-target="#modalTambahReservasi">
                                 <i class="mdi mdi-plus mr-1"></i> Tambah Reservasi
                             </a>
                         </div>

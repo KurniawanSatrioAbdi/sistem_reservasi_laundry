@@ -15,13 +15,13 @@
                                             <span class="sub-title" data-aos="fade-down" data-aos-duration="1200">Kurnia Laundry - Bersih, Wangi, Tepat Waktu</span>
                                             <h1 class="text-anm">Cucian Bersih <span>Wangi</span> Tanpa Ribet</h1>
                                             <p data-aos="fade-up" data-aos-duration="1200">Serahkan cucian harian, selimut, sampai bed cover ke Kurnia Laundry. Dicuci higienis, disetrika rapi, dan bisa diantar jemput langsung ke rumah kamu.</p>
-                                            <div class="hero-button d-flex flex-wrap gap-3" data-aos="fade-up" data-aos-duration="1400">
+                                            <div class="hero-button d-flex flex-wrap gap-3 justify-content-center justify-content-xl-start" data-aos="fade-up" data-aos-duration="1400">
                                                 <a href="{{ route('pesan') }}" class="theme-btn style-one">PESAN SEKARANG <i class="far fa-arrow-right"></i></a>
                                                 <a href="{{ route('cek.status') }}" class="theme-btn style-two">CEK STATUS CUCIAN <i class="far fa-search"></i></a>
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-xl-5 co-lg-8">
+                                    <div class="col-xl-5 col-lg-8">
                                         <!--=== Hero Image Box ===-->
                                         <div class="hero-image-box">
                                             <div class="circle-shape"><img src="{{ asset('landing/images/home-three/hero/circle-shape.png') }}" alt="circle-shape"></div>
