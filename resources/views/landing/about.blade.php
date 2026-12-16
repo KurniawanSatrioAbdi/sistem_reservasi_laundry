@@ -248,7 +248,7 @@
                     <!--=== Bizzen Team Item ===-->
                     <div class="bizzen-team-item style-two mb-40" data-aos="fade-up" data-aos-duration="800">
                         <div class="member-image">
-                            <img src="{{ asset('landing/images/innerpage/team/team-img1.jpg') }}" alt="Kurniawan">
+                            <img src="{{ asset('landing/images/innerpage/team/resized (10).png') }}" alt="Kurniawan">
                             <div class="hover-content">
                                 <div class="social-box">
                                     <a href="#"><i class="fab fa-facebook-f"></i></a>
@@ -267,7 +267,7 @@
                     <!--=== Bizzen Team Item ===-->
                     <div class="bizzen-team-item style-two mb-40" data-aos="fade-up" data-aos-duration="1000">
                         <div class="member-image">
-                            <img src="{{ asset('landing/images/innerpage/team/team-img2.jpg') }}" alt="Satria">
+                            <img src="{{ asset('landing/images/innerpage/team/resized (11).png') }}" alt="Satria">
                             <div class="hover-content">
                                 <div class="social-box">
                                     <a href="#"><i class="fab fa-facebook-f"></i></a>

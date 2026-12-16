@@ -136,43 +136,43 @@
                 <!-- Bizzen Client Item -->
                 <div class="bizzen-client-item">
                     <div class="client-img">
-                        <img src="{{ asset('landing/images/innerpage/company/client-img1.png') }}" alt="Mitra Kurnia Laundry">
+                        <img src="{{ asset('landing/images/innerpage/company/sponsor.jpeg') }}" alt="Mitra Kurnia Laundry">
                     </div>
                 </div>
                 <!-- Bizzen Client Item -->
                 <div class="bizzen-client-item">
                     <div class="client-img">
-                        <img src="{{ asset('landing/images/innerpage/company/client-img2.png') }}" alt="Mitra Kurnia Laundry">
+                        <img src="{{ asset('landing/images/innerpage/company/sponsor 2.jpeg') }}" alt="Mitra Kurnia Laundry">
                     </div>
                 </div>
                 <!-- Bizzen Client Item -->
                 <div class="bizzen-client-item">
                     <div class="client-img">
-                        <img src="{{ asset('landing/images/innerpage/company/client-img3.png') }}" alt="Mitra Kurnia Laundry">
+                        <img src="{{ asset('landing/images/innerpage/company/sponsor 3.jpeg') }}" alt="Mitra Kurnia Laundry">
                     </div>
                 </div>
                 <!-- Bizzen Client Item -->
                 <div class="bizzen-client-item">
                     <div class="client-img">
-                        <img src="{{ asset('landing/images/innerpage/company/client-img4.png') }}" alt="Mitra Kurnia Laundry">
+                        <img src="{{ asset('landing/images/innerpage/company/sponsor 4.jpeg') }}" alt="Mitra Kurnia Laundry">
                     </div>
                 </div>
                 <!-- Bizzen Client Item -->
                 <div class="bizzen-client-item">
                     <div class="client-img">
-                        <img src="{{ asset('landing/images/innerpage/company/client-img5.png') }}" alt="Mitra Kurnia Laundry">
+                        <img src="{{ asset('landing/images/innerpage/company/sponsor 5.jpeg') }}" alt="Mitra Kurnia Laundry">
                     </div>
                 </div>
                 <!-- Bizzen Client Item -->
                 <div class="bizzen-client-item">
                     <div class="client-img">
-                        <img src="{{ asset('landing/images/innerpage/company/client-img6.png') }}" alt="Mitra Kurnia Laundry">
+                        <img src="{{ asset('landing/images/innerpage/company/sponsor 6.jpeg') }}" alt="Mitra Kurnia Laundry">
                     </div>
                 </div>
                 <!-- Bizzen Client Item -->
                 <div class="bizzen-client-item">
                     <div class="client-img">
-                        <img src="{{ asset('landing/images/innerpage/company/client-img2.png') }}" alt="Mitra Kurnia Laundry">
+                        <img src="{{ asset('landing/images/innerpage/company/sponsor 7.jpeg') }}" alt="Mitra Kurnia Laundry">
                     </div>
                 </div>
             </div>
