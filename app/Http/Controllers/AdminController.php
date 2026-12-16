@@ -111,25 +111,110 @@ class AdminController extends Controller
      */
     public function dashboard(): View
     {
+        $totalReservasi = Reservasi::count();
         $reservasiHariIni = Reservasi::whereDate('created_at', today())->count();
+        $reservasiKemarin = Reservasi::whereDate('created_at', today()->subDay())->count();
         $cucianDiproses = Reservasi::whereIn('status_cucian', ['dijemput', 'dicuci'])->count();
         $siapDiantarDiambil = Reservasi::where('status_cucian', 'selesai')->count();
-        $pendapatanBulanIni = Reservasi::where('status_pembayaran', 'lunas')
+        $selesaiTotal = Reservasi::whereIn('status_cucian', ['selesai', 'diantar_diambil'])->count();
+
+        $pendapatanBulanIni = (int) Reservasi::where('status_pembayaran', 'lunas')
             ->whereMonth('created_at', now()->month)
             ->whereYear('created_at', now()->year)
             ->sum('total_biaya');
+        $totalTagihanBulanIni = (int) Reservasi::whereMonth('created_at', now()->month)
+            ->whereYear('created_at', now()->year)
+            ->sum('total_biaya');
+        $bulanLalu = now()->subMonth();
+        $pendapatanBulanLalu = (int) Reservasi::where('status_pembayaran', 'lunas')
+            ->whereMonth('created_at', $bulanLalu->month)
+            ->whereYear('created_at', $bulanLalu->year)
+            ->sum('total_biaya');
+
+        $persenHariIni = $totalReservasi > 0 ? (int) round(($reservasiHariIni / $totalReservasi) * 100) : 0;
+        $naikHariIni = $reservasiHariIni >= $reservasiKemarin;
+
+        $persenDiproses = $totalReservasi > 0 ? (int) round(($cucianDiproses / $totalReservasi) * 100) : 0;
+        $persenSiap = $totalReservasi > 0 ? (int) round(($siapDiantarDiambil / $totalReservasi) * 100) : 0;
+        $persenLunasBulanIni = $totalTagihanBulanIni > 0 ? (int) round(($pendapatanBulanIni / $totalTagihanBulanIni) * 100) : 0;
+        $persenSelesaiTotal = $totalReservasi > 0 ? (int) round(($selesaiTotal / $totalReservasi) * 100) : 0;
+
+        if ($pendapatanBulanLalu > 0) {
+            $selisih = (($pendapatanBulanIni - $pendapatanBulanLalu) / $pendapatanBulanLalu) * 100;
+            $pertumbuhanPendapatan = ($selisih >= 0 ? '+' : '') . number_format($selisih, 1, ',', '.') . '%';
+            $pertumbuhanPositif = $selisih >= 0;
+        } elseif ($pendapatanBulanIni > 0) {
+            $pertumbuhanPendapatan = '100% Lunas';
+            $pertumbuhanPositif = true;
+        } else {
+            $pertumbuhanPendapatan = '0%';
+            $pertumbuhanPositif = true;
+        }
 
         $reservasiTerbaru = Reservasi::with('layanan')
             ->latest()
             ->take(5)
             ->get();
 
+        $chartReservasi = [];
+        $chartPendapatan = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $bulan = now()->subMonths($i);
+            $labelBulan = $bulan->translatedFormat('M Y');
+
+            $totalBulan = Reservasi::whereMonth('created_at', $bulan->month)
+                ->whereYear('created_at', $bulan->year)
+                ->count();
+            $lunasBulan = Reservasi::where('status_pembayaran', 'lunas')
+                ->whereMonth('created_at', $bulan->month)
+                ->whereYear('created_at', $bulan->year)
+                ->count();
+
+            $pendapatanLunas = (int) Reservasi::where('status_pembayaran', 'lunas')
+                ->whereMonth('created_at', $bulan->month)
+                ->whereYear('created_at', $bulan->year)
+                ->sum('total_biaya');
+            $belumBayar = (int) Reservasi::where('status_pembayaran', 'belum_bayar')
+                ->whereMonth('created_at', $bulan->month)
+                ->whereYear('created_at', $bulan->year)
+                ->sum('total_biaya');
+
+            $chartReservasi[] = [
+                'y' => $labelBulan,
+                'a' => $totalBulan,
+                'b' => $lunasBulan,
+            ];
+            $chartPendapatan[] = [
+                'y' => $labelBulan,
+                'a' => $pendapatanLunas,
+                'b' => $belumBayar,
+            ];
+        }
+
+        $sparklineData = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $hari = now()->subDays($i);
+            $sparklineData[] = Reservasi::whereDate('created_at', $hari->toDateString())->count();
+        }
+
         return view('admin.dashboard', compact(
+            'totalReservasi',
             'reservasiHariIni',
+            'naikHariIni',
+            'persenHariIni',
             'cucianDiproses',
+            'persenDiproses',
             'siapDiantarDiambil',
+            'persenSiap',
             'pendapatanBulanIni',
-            'reservasiTerbaru'
+            'persenLunasBulanIni',
+            'persenSelesaiTotal',
+            'pertumbuhanPendapatan',
+            'pertumbuhanPositif',
+            'reservasiTerbaru',
+            'chartReservasi',
+            'chartPendapatan',
+            'sparklineData'
         ));
     }
 

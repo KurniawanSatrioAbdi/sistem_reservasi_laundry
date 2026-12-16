@@ -36,13 +36,13 @@
                                                 </h2>
                                             </div>
                                             <div class="col-4 text-right">
-                                                <span class="text-muted">12.5% <i
-                                                        class="mdi mdi-arrow-up text-success"></i></span>
+                                                <span class="text-muted">{{ $persenHariIni }}% <i
+                                                        class="mdi {{ $naikHariIni ? 'mdi-arrow-up text-success' : 'mdi-arrow-down text-danger' }}"></i></span>
                                             </div>
                                         </div>
 
                                         <div class="progress shadow-sm" style="height: 5px;">
-                                            <div class="progress-bar bg-success" role="progressbar" style="width: 57%;">
+                                            <div class="progress-bar bg-success" role="progressbar" style="width: {{ min(100, $persenHariIni) }}%;">
                                             </div>
                                         </div>
                                     </div>
@@ -64,13 +64,13 @@
                                                 </h2>
                                             </div>
                                             <div class="col-4 text-right">
-                                                <span class="text-muted">18.71% <i
+                                                <span class="text-muted">{{ $persenDiproses }}% <i
                                                         class="mdi mdi-arrow-down text-danger"></i></span>
                                             </div>
                                         </div>
 
                                         <div class="progress shadow-sm" style="height: 5px;">
-                                            <div class="progress-bar bg-danger" role="progressbar" style="width: 57%;">
+                                            <div class="progress-bar bg-danger" role="progressbar" style="width: {{ min(100, $persenDiproses) }}%;">
                                             </div>
                                         </div>
                                     </div>
@@ -92,13 +92,13 @@
                                                 </h2>
                                             </div>
                                             <div class="col-4 text-right">
-                                                <span class="text-muted">57% <i
+                                                <span class="text-muted">{{ $persenSiap }}% <i
                                                         class="mdi mdi-arrow-up text-success"></i></span>
                                             </div>
                                         </div>
 
                                         <div class="progress shadow-sm" style="height: 5px;">
-                                            <div class="progress-bar bg-warning" role="progressbar" style="width: 57%;">
+                                            <div class="progress-bar bg-warning" role="progressbar" style="width: {{ min(100, $persenSiap) }}%;">
                                             </div>
                                         </div>
                                     </div>
@@ -121,13 +121,13 @@
                                                 </h4>
                                             </div>
                                             <div class="col-4 text-right">
-                                                <span class="text-muted">17.8% <i
-                                                        class="mdi mdi-arrow-down text-danger"></i></span>
+                                                <span class="text-muted">{{ $persenLunasBulanIni }}% <i
+                                                        class="mdi {{ $persenLunasBulanIni >= 50 ? 'mdi-arrow-up text-success' : 'mdi-arrow-down text-warning' }}"></i></span>
                                             </div>
                                         </div>
 
                                         <div class="progress shadow-sm" style="height: 5px;">
-                                            <div class="progress-bar bg-info" role="progressbar" style="width: 57%;"></div>
+                                            <div class="progress-bar bg-info" role="progressbar" style="width: {{ min(100, $persenLunasBulanIni) }}%;"></div>
                                         </div>
                                     </div>
                                     <!--end card body-->
@@ -157,10 +157,10 @@
 
                                                 <div class="text-center">
                                                     <input data-plugin="knob" data-width="165" data-height="165"
-                                                        data-linecap=round data-fgColor="#7a08c2" value="95"
+                                                        data-linecap=round data-fgColor="#7a08c2" value="{{ $persenSelesaiTotal }}"
                                                         data-skin="tron" data-angleOffset="180" data-readOnly=true
                                                         data-thickness=".15" />
-                                                    <h5 class="text-muted mt-3">Total cucian selesai hari ini</h5>
+                                                    <h5 class="text-muted mt-3">Persentase cucian selesai ({{ $persenSelesaiTotal }}%)</h5>
 
 
                                                     <p class="text-muted w-75 mx-auto sp-line-2">Pantau cucian masuk, proses pencucian, hingga pengantaran ke pelanggan.</p>
@@ -193,8 +193,11 @@
                                         <div class="row align-items-center">
                                             <div class="col">
                                                 <h4 class="card-title">Transaksi Masuk</h4>
-                                                <p class="card-subtitle mb-4">Periode bulan {{ now()->format('d M Y') }}</p>
-                                                <h4>Rp {{ number_format($pendapatanBulanIni, 0, ',', '.') }} <span class="badge badge-soft-success float-right">+7.5%</span></h4>
+                                                <p class="card-subtitle mb-4">Periode {{ now()->translatedFormat('F Y') }}</p>
+                                                <div class="d-flex flex-wrap align-items-center justify-content-between">
+                                                    <h4 class="mb-1 mr-2">Rp {{ number_format($pendapatanBulanIni, 0, ',', '.') }}</h4>
+                                                    <span class="badge {{ $pertumbuhanPositif ? 'badge-soft-success' : 'badge-soft-danger' }} mb-1">{{ $pertumbuhanPendapatan }}</span>
+                                                </div>
                                             </div>
                                         </div> <!-- end row -->
 
@@ -288,7 +291,7 @@
                                                                 {{ $item->label_status_cucian }}
                                                             </td>
                                                             <td>
-                                                                {{ $item->tanggal_jemput?->format('m/d/Y') }}
+                                                                {{ $item->tanggal_jemput?->format('d/m/Y') }}
                                                             </td>
                                                         </tr>
                                                     @empty
@@ -330,6 +333,68 @@
     <!-- Raphael Js-->
     <script src="{{ asset('admin_assets/plugins/raphael/raphael.min.js') }}"></script>
 
-    <!-- Custom Js -->
-    <script src="{{ asset('admin_assets/pages/dashboard-demo.js') }}"></script>
+    <!-- Grafik Statistik & Pendapatan Laundry -->
+    <script>
+        $(function () {
+            'use strict';
+
+            var dataReservasi = @json($chartReservasi);
+            var dataPendapatan = @json($chartPendapatan);
+            var dataSparkline = @json($sparklineData);
+
+            if ($('#morris-bar-example').length) {
+                Morris.Bar({
+                    element: 'morris-bar-example',
+                    barColors: ['#ebeef1', '#00c2b2'],
+                    data: dataReservasi,
+                    xkey: 'y',
+                    ykeys: ['a', 'b'],
+                    hideHover: 'auto',
+                    gridLineColor: '#eef0f2',
+                    resize: true,
+                    barSizeRatio: 0.4,
+                    labels: ['Total Reservasi', 'Sudah Lunas']
+                });
+            }
+
+            if ($('#morris-line-example').length) {
+                Morris.Line({
+                    element: 'morris-line-example',
+                    gridLineColor: '#eef0f2',
+                    lineColors: ['#00c2b2', '#f15050'],
+                    data: dataPendapatan,
+                    xkey: 'y',
+                    ykeys: ['a', 'b'],
+                    parseTime: false,
+                    hideHover: 'auto',
+                    resize: true,
+                    labels: ['Pendapatan Lunas (Rp)', 'Belum Bayar (Rp)']
+                });
+            }
+
+            function drawSparkline() {
+                if (!$('#sparkline1').length || !$.fn.sparkline) return;
+                $('#sparkline1').sparkline(dataSparkline, {
+                    type: 'line',
+                    width: '100%',
+                    height: '297',
+                    lineColor: '#1991eb',
+                    fillColor: 'rgba(25,118,210,0.18)',
+                    highlightLineColor: 'rgba(0,0,0,.1)',
+                    highlightSpotColor: 'rgba(0,0,0,.2)',
+                    maxSpotColor: false,
+                    minSpotColor: false,
+                    spotColor: false,
+                    lineWidth: 1
+                });
+            }
+
+            drawSparkline();
+            var resizeTimer;
+            $(window).on('resize', function () {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(drawSparkline, 300);
+            });
+        });
+    </script>
 @endpush
